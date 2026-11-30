@@ -9,7 +9,9 @@ describe('HighlightPromoModal', () => {
 
     expect(screen.getByRole('dialog', { name: 'Získejte víc reakcí' })).toBeInTheDocument()
     expect(
-      screen.getByText('Inzerát uvidí víc kandidátů, když ho zvýrazníte nebo topujete.'),
+      screen.getByText(
+        'Podle našich dat může zvýrazněný inzerát získat až o 500 % vyšší návštěvnost a až o 400 % více odpovědí.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Topovat inzerát/ })).not.toBeChecked()
     expect(screen.getByRole('radio', { name: /Zvýraznit inzerát/ })).toBeChecked()
@@ -17,6 +19,14 @@ describe('HighlightPromoModal', () => {
     expect(screen.getByRole('button', { name: 'Upravit text' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Doplnit mzdu' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Porovnat' })).toBeInTheDocument()
+  })
+
+  it('lists Zvýraznit inzerát first and preselected', () => {
+    render(<HighlightPromoModal defaultOpen />)
+
+    const radios = screen.getAllByRole('radio')
+    expect(radios[0]).toHaveAccessibleName(/Zvýraznit inzerát/)
+    expect(radios[0]).toBeChecked()
   })
 
   it('changes the primary button label with the selected choice', async () => {

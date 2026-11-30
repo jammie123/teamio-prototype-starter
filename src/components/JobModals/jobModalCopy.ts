@@ -40,7 +40,8 @@ export const JOB_MODAL_COPY = {
   },
   highlightPromo: {
     title: 'Získejte víc reakcí',
-    description: 'Inzerát uvidí víc kandidátů, když ho zvýrazníte nebo topujete.',
+    description:
+      'Podle našich dat může zvýrazněný inzerát získat až o 500 % vyšší návštěvnost a až o 400 % více odpovědí.',
     later: 'Později',
     choices: {
       top: {

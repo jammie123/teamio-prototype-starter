@@ -40,7 +40,7 @@ export interface HighlightPromoModalProps extends StyleProps {
 
 const COPY = JOB_MODAL_COPY.highlightPromo
 
-const CHOICES: HighlightPromoChoice[] = ['top', 'highlight']
+const CHOICES: HighlightPromoChoice[] = ['highlight', 'top']
 
 function ChoiceCard({
   id,

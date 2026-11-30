@@ -3,6 +3,7 @@ import type { JobAdvertisement, JobCardMenuItem, JobPublication } from '../JobSh
 export const JOB_MENU_LABELS = {
   editJob: 'Editovat nábor',
   duplicateJob: 'Duplikovat',
+  createAdvertisement: 'Vystavit inzerát',
   endPublication: 'Ukončit vystavování',
   extendAndRepublish: 'Prodloužit a znovuvystavit',
   highlightAdvertisement: 'Zvýraznit',
@@ -16,6 +17,8 @@ export const JOB_MENU_LABELS = {
 export interface JobMenuHandlers {
   onEditJob?: () => void
   onDuplicateJob?: () => void
+  /** Opens the job ad form on the Inzeráty section (offered only without advertising). */
+  onCreateAdvertisement?: () => void
   onEndPublication?: () => void
   onExtendAndRepublish?: () => void
   onHighlightAdvertisement?: () => void
@@ -50,8 +53,8 @@ export function hasRunningAdvertising(advertisements: JobAdvertisement[] = []) {
 /**
  * The menu is a single flat list in a fixed order. Actions without a handler
  * are left out, and the advertisement actions follow the state of the advertising:
- * - Ukončit vystavování when there is no advertising or running advertising
- *   (hidden for ended-only advertising),
+ * - Vystavit inzerát only without advertising (opens the job ad form Inzeráty section),
+ * - Ukončit vystavování only with running advertising,
  * - Prodloužit a znovuvystavit is always offered,
  * - Zvýraznit and Topovat need running advertising.
  */
@@ -59,6 +62,7 @@ export function buildJobMenuItems({
   advertisements = [],
   onEditJob,
   onDuplicateJob,
+  onCreateAdvertisement,
   onEndPublication,
   onExtendAndRepublish,
   onHighlightAdvertisement,
@@ -70,7 +74,6 @@ export function buildJobMenuItems({
 }: BuildJobMenuItemsOptions): JobCardMenuItem[] {
   const hasAds = hasAdvertising(advertisements)
   const hasRunningAds = hasRunningAdvertising(advertisements)
-  const canEndPublication = !hasAds || hasRunningAds
 
   const candidates: Array<JobCardMenuItem & { enabled: boolean }> = [
     { id: 'job-edit', label: JOB_MENU_LABELS.editJob, onClick: onEditJob, enabled: true },
@@ -81,10 +84,16 @@ export function buildJobMenuItems({
       enabled: true,
     },
     {
+      id: 'advertisement-create',
+      label: JOB_MENU_LABELS.createAdvertisement,
+      onClick: onCreateAdvertisement,
+      enabled: !hasAds,
+    },
+    {
       id: 'advertisement-end-publication',
       label: JOB_MENU_LABELS.endPublication,
       onClick: onEndPublication,
-      enabled: canEndPublication,
+      enabled: hasRunningAds,
     },
     {
       id: 'advertisement-extend',

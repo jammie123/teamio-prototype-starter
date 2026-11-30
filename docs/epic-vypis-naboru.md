@@ -101,14 +101,15 @@ Stav z `buildAdvertisementModel` (prahy: `ENDING_SOON_DAYS = 7`, `RECENTLY_ENDED
 | --- | --- | --- | --- |
 | 1 | Editovat nábor | `onEditJob` | – |
 | 2 | Duplikovat | `onDuplicateJob` | – |
-| 3 | Ukončit vystavování | `onEndPublication` | bez inzerce nebo běžící inzerce |
-| 4 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
-| 5 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
-| 6 | Topovat | `onTopAdvertisement` | běžící inzerce |
-| 7 | Přidat poznámku | `onAddNote` | – |
-| 8 | Zapojit kolegu | `onInviteColleagues` | – |
-| 9 | Předat nábor | `onTransferJob` | – |
-| 10 | Archivovat | `onArchiveJob` | – |
+| 3 | Vystavit inzerát | `onCreateAdvertisement` | bez inzerce (job ad form → Inzeráty) |
+| 4 | Ukončit vystavování | `onEndPublication` | běžící inzerce |
+| 5 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
+| 6 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
+| 7 | Topovat | `onTopAdvertisement` | běžící inzerce |
+| 8 | Přidat poznámku | `onAddNote` | – |
+| 9 | Zapojit kolegu | `onInviteColleagues` | – |
+| 10 | Předat nábor | `onTransferJob` | – |
+| 11 | Archivovat | `onArchiveJob` | – |
 
 U `draft` / `archived` karta nepředává akce inzerátu do menu.
 

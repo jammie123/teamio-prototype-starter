@@ -22,7 +22,7 @@ import { JobMenu } from '@teamio/starter/components'
 ## Pravidla
 
 - Položka se zobrazí jen tehdy, když má předaný handler. Žádný handler = položka neexistuje.
-- Akce inzerátu (`Ukončit vystavování`, `Prodloužit a znovuvystavit`, `Zvýraznit`, `Topovat`) **zohledňují inzerci**:
+- Akce inzerátu (`Vystavit inzerát`, `Ukončit vystavování`, `Prodloužit a znovuvystavit`, `Zvýraznit`, `Topovat`) **zohledňují inzerci**:
   menu čte stav portálů v `advertisements`, ne jen jejich počet.
 - Bez položek komponenta nevykreslí nic (`null`).
 
@@ -34,7 +34,8 @@ import { JobMenu } from '@teamio/starter/components'
 
 | Akce | Kdy se zobrazí |
 | --- | --- |
-| `Ukončit vystavování` | Bez inzerce nebo u běžící inzerce. U ukončené inzerce se nezobrazí. |
+| `Vystavit inzerát` | Jen bez inzerce. Otevře job ad form na sekci Inzeráty (`onCreateAdvertisement`). |
+| `Ukončit vystavování` | Jen u běžící inzerce. Bez inzerce a u ukončené inzerce se nezobrazí. |
 | `Prodloužit a znovuvystavit` | Vždy. |
 | `Zvýraznit` | Jen u běžící inzerce. |
 | `Topovat` | Jen u běžící inzerce. |
@@ -45,14 +46,15 @@ import { JobMenu } from '@teamio/starter/components'
 | --- | --- | --- | --- |
 | 1 | Editovat nábor | `onEditJob` | – |
 | 2 | Duplikovat | `onDuplicateJob` | – |
-| 3 | Ukončit vystavování | `onEndPublication` | bez inzerce nebo běžící inzerce |
-| 4 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
-| 5 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
-| 6 | Topovat | `onTopAdvertisement` | běžící inzerce |
-| 7 | Přidat poznámku | `onAddNote` | – |
-| 8 | Zapojit kolegu | `onInviteColleagues` | – |
-| 9 | Předat nábor | `onTransferJob` | – |
-| 10 | Archivovat | `onArchiveJob` | – |
+| 3 | Vystavit inzerát | `onCreateAdvertisement` | bez inzerce |
+| 4 | Ukončit vystavování | `onEndPublication` | běžící inzerce |
+| 5 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
+| 6 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
+| 7 | Topovat | `onTopAdvertisement` | běžící inzerce |
+| 8 | Přidat poznámku | `onAddNote` | – |
+| 9 | Zapojit kolegu | `onInviteColleagues` | – |
+| 10 | Předat nábor | `onTransferJob` | – |
+| 11 | Archivovat | `onArchiveJob` | – |
 
 `Přidat poznámku` otevírá aplikace přes `onAddNote`; samotnou poznámku na kartě zobrazuje `JobNote`.
 

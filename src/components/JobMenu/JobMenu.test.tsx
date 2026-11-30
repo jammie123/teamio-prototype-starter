@@ -27,6 +27,7 @@ const endedAdvertisement: JobAdvertisement = {
 const allHandlers = () => ({
   onEditJob: vi.fn(),
   onDuplicateJob: vi.fn(),
+  onCreateAdvertisement: vi.fn(),
   onEndPublication: vi.fn(),
   onExtendAndRepublish: vi.fn(),
   onHighlightAdvertisement: vi.fn(),
@@ -127,13 +128,13 @@ describe('JobMenu', () => {
     ])
   })
 
-  it('offers Ukončit and Prodloužit without advertising, but not Zvýraznit or Topovat', async () => {
+  it('offers Vystavit and Prodloužit without advertising, but not Ukončit, Zvýraznit or Topovat', async () => {
     await openMenu([])
 
     expect(optionLabels()).toEqual([
       'Editovat nábor',
       'Duplikovat',
-      'Ukončit vystavování',
+      'Vystavit inzerát',
       'Prodloužit a znovuvystavit',
       'Přidat poznámku',
       'Zapojit kolegu',
@@ -145,8 +146,26 @@ describe('JobMenu', () => {
   it('treats an advertisement without portals like no advertising', async () => {
     await openMenu([{ id: 'ad', title: 'Zatím nevystavený', publications: [] }])
 
-    expect(optionLabels()).toContain('Ukončit vystavování')
+    expect(optionLabels()).toContain('Vystavit inzerát')
+    expect(optionLabels()).not.toContain('Ukončit vystavování')
     expect(optionLabels()).toContain('Prodloužit a znovuvystavit')
+  })
+
+  it('fires onCreateAdvertisement from Vystavit inzerát', async () => {
+    const user = userEvent.setup()
+    const onCreateAdvertisement = vi.fn()
+
+    render(
+      <JobMenu
+        advertisements={[]}
+        onCreateAdvertisement={onCreateAdvertisement}
+        onEditJob={vi.fn()}
+      />,
+    )
+    await user.click(screen.getByTestId('job-menu-toggle'))
+    await user.click(screen.getByRole('option', { name: 'Vystavit inzerát' }))
+
+    expect(onCreateAdvertisement).toHaveBeenCalledTimes(1)
   })
 
   it('leaves out actions without a handler', async () => {

@@ -7,9 +7,8 @@ export const JOB_MENU_LABEL = 'Akce nad náborem a inzerátem'
 
 export interface JobMenuProps extends StyleProps, JobMenuHandlers {
   /**
-   * Advertisement actions follow the advertising: end when there is no advertising or running
-   * advertising (hidden for ended-only), highlight and top need running advertising, extend is
-   * always offered.
+   * Advertisement actions follow the advertising: create only without advertising, end only with
+   * running advertising, highlight and top need running advertising, extend is always offered.
    */
   advertisements?: JobAdvertisement[]
   label?: string
@@ -20,6 +19,7 @@ export function JobMenu({
   advertisements,
   onEditJob,
   onDuplicateJob,
+  onCreateAdvertisement,
   onEndPublication,
   onExtendAndRepublish,
   onHighlightAdvertisement,
@@ -36,6 +36,7 @@ export function JobMenu({
     advertisements,
     onEditJob,
     onDuplicateJob,
+    onCreateAdvertisement,
     onEndPublication,
     onExtendAndRepublish,
     onHighlightAdvertisement,

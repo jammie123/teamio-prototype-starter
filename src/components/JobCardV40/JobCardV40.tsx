@@ -175,6 +175,7 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
                 onTransferJob={onTransferJob}
                 onArchiveJob={onArchiveJob}
                 onAddNote={onAddNote}
+                onCreateAdvertisement={showAdMenuActions ? onCreateAdvertisement : undefined}
                 onExtendAndRepublish={showAdMenuActions ? onExtendAndRepublish : undefined}
                 onEndPublication={showAdMenuActions ? onEndPublication : undefined}
                 onHighlightAdvertisement={showAdMenuActions ? onHighlightAdvertisement : undefined}

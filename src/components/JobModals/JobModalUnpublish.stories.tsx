@@ -48,6 +48,7 @@ export const NoSelection: Story = {
 export const MultipleAdvertisements: Story = {
   args: {
     defaultOpen: true,
+    isMultipleAdvertisements: true,
     advertisementSections: [
       {
         advertisement: sampleAdvertisements[0],

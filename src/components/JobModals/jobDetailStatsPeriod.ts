@@ -29,6 +29,10 @@ export interface JobDetailStatsPublicationRow {
   startDate?: string
   /** ISO date-only (`YYYY-MM-DD`) end of publication on this place. */
   endDate?: string
+  /** Advertisement this row belongs to; used by `JobDetailStatsModalV2` to detect multiple ads. */
+  advertisementId?: string
+  /** Advertisement name shown in the "Název inzerátu" column of `JobDetailStatsModalV2`. */
+  advertisementTitle?: string
 }
 
 export interface JobDetailStatsSummary {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { formatRemainingDaysLabel } from '../JobShared/advertisementSummary'
 import {
   formatAdvertisedFrom,
   formatNewPeriod,
+  formatPlaceCost,
   placeStatusLabel,
   resolvePlaceRunStatus,
   resolveProlongConfirmLabel,
@@ -85,6 +87,20 @@ describe('resolvePlaceRunStatus', () => {
       'ended',
     )
   })
+
+  it('is paused when status is disabled, even if the end date is still in the future', () => {
+    expect(
+      resolvePlaceRunStatus(
+        place({
+          startDate: '12. 7. 2026',
+          endDate: '17. 10. 2026',
+          status: 'disabled',
+          pausedAt: '11.1.2026',
+        }),
+        now,
+      ),
+    ).toBe('paused')
+  })
 })
 
 describe('placeStatusLabel', () => {
@@ -93,6 +109,47 @@ describe('placeStatusLabel', () => {
     expect(placeStatusLabel('endingSoon')).toBe('brzy končí')
     expect(placeStatusLabel('ended')).toBe('ukončeno')
     expect(placeStatusLabel('never')).toBe('–')
+  })
+
+  it('appends the pause timestamp in D.M.YYYY for paused places', () => {
+    expect(
+      placeStatusLabel(
+        'paused',
+        place({ startDate: '12. 7. 2026', endDate: '17. 10. 2026', status: 'disabled', pausedAt: '11. 1. 2026' }),
+      ),
+    ).toBe('Pauznutý 11.1.2026')
+  })
+})
+
+describe('formatPlaceCost', () => {
+  it('shows zdarma for a paused place even when credits or price are set', () => {
+    expect(
+      formatPlaceCost(
+        place({
+          startDate: '12. 7. 2026',
+          endDate: '17. 10. 2026',
+          status: 'disabled',
+          pausedAt: '11.1.2026',
+          priceLabel: '1 290 Kč',
+          credits: 12,
+        }),
+        now,
+      ),
+    ).toBe('zdarma')
+  })
+
+  it('joins price and credits for a running place', () => {
+    expect(
+      formatPlaceCost(
+        place({
+          startDate: '12. 7. 2026',
+          endDate: '17. 10. 2026',
+          priceLabel: '1 290 Kč',
+          credits: 12,
+        }),
+        now,
+      ),
+    ).toBe('1 290 Kč · 12 kreditů')
   })
 })
 
@@ -123,5 +180,61 @@ describe('formatNewPeriod', () => {
       title: 'Na 30 dní',
       range: 'od 6.10.2026-4.11.2026',
     })
+  })
+
+  it('shows remaining days until the advertised end for a paused place', () => {
+    expect(
+      formatNewPeriod(
+        place({
+          startDate: '12. 7. 2026',
+          endDate: '11. 10. 2026',
+          status: 'disabled',
+          pausedAt: '11.1.2026',
+        }),
+        now,
+      ),
+    ).toEqual({
+      kind: 'republish',
+      title: `Zbývá ${formatRemainingDaysLabel(5)}`,
+      range: formatAdvertisedFrom(
+        place({ startDate: '12. 7. 2026', endDate: '11. 10. 2026' }),
+      ),
+    })
+  })
+
+  it('falls back to the 30-day republish when paused and the advertised period already ended', () => {
+    expect(
+      formatNewPeriod(
+        place({
+          startDate: '12. 7. 2026',
+          endDate: '30. 9. 2026',
+          status: 'disabled',
+          pausedAt: '11.1.2026',
+        }),
+        now,
+      ),
+    ).toEqual({
+      kind: 'republish',
+      title: 'Na 30 dní',
+      range: 'od 6.10.2026-4.11.2026',
+    })
+  })
+})
+
+describe('resolveProlongConfirmLabel with paused kusovka', () => {
+  it('uses Znovuvystavit inzeráty when only paused places are selected', () => {
+    expect(
+      resolveProlongConfirmLabel(
+        [
+          place({
+            startDate: '12. 7. 2026',
+            endDate: '17. 10. 2026',
+            status: 'disabled',
+            pausedAt: '11.1.2026',
+          }),
+        ],
+        now,
+      ),
+    ).toBe('Znovuvystavit inzeráty')
   })
 })

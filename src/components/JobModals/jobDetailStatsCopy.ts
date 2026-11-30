@@ -18,6 +18,15 @@ export const JOB_DETAIL_STATS_COPY = {
     reactions: 'Reakce',
     reactionRate: 'Míra reakce',
     total: 'Celkem',
+    advertisement: 'Název inzerátu',
+    advertised: 'Inzerováno',
+    actions: 'Akce',
+  },
+  actions: {
+    menuLabel: 'Akce inzerátu',
+    republish: 'Znovuvystavit',
+    highlight: 'Zvýraznit',
+    extend: 'Prodloužit',
   },
   tooltip: {
     total: 'Celkem',

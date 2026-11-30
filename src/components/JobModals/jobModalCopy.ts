@@ -18,6 +18,7 @@ export const JOB_MODAL_COPY = {
   },
   selectVisible: 'Označit vše',
   columns: {
+    advertisementTitle: 'Název inzerátu',
     placeName: 'Název místa',
     publication: 'Vystavení',
     advertisedFrom: 'Inzerováno',

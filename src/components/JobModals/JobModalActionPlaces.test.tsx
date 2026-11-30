@@ -210,6 +210,91 @@ describe('JobModalActionPlaces', () => {
     expect(within(dialog).getAllByRole('checkbox', { name: 'Jobs.cz' })).toHaveLength(2)
   })
 
+  it('renders one merged table with Název inzerátu and a wider modal when isMultipleAdvertisements is set', async () => {
+    const onConfirm = vi.fn()
+    const user = userEvent.setup()
+    const sections: JobModalAdvertisementSection[] = [
+      {
+        advertisement: { id: 'ad-1', title: 'Hlavní inzerát', createdAt: '12. 3. 2026' },
+        places: [...places, { id: 'never-portal', name: 'Nikdy', credits: 1 }],
+        additionalPlaces,
+      },
+      {
+        advertisement: { id: 'ad-2', title: 'Inzerát pro brigádníky', createdAt: '20. 4. 2026' },
+        places: [
+          {
+            id: 'ad-2-jobs',
+            name: 'Jobs.cz',
+            startDate: '20. 4. 2026',
+            endDate: '31. 10. 2026',
+          },
+        ],
+      },
+    ]
+
+    render(
+      <JobModalActionPlaces
+        defaultOpen
+        title="Ukončit vystavení"
+        confirmLabel="Ukončit vystavení"
+        placesTableVariant="prolong"
+        hideCostColumn
+        isMultipleAdvertisements
+        advertisementSections={sections}
+        onConfirm={onConfirm}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveClass('!tm-max-w-[1080px]')
+    expect(within(dialog).queryByTestId('job-modal-advertisement-title')).not.toBeInTheDocument()
+    expect(within(dialog).getAllByTestId('job-modal-places-table')).toHaveLength(1)
+    expect(within(dialog).getByRole('columnheader', { name: 'Název inzerátu' })).toBeInTheDocument()
+    expect(
+      within(dialog).getAllByTestId('job-modal-place-advertisement-title').map((cell) => cell.textContent),
+    ).toEqual(['Inzerát pro brigádníky', 'Hlavní inzerát', 'Hlavní inzerát'])
+    expect(within(dialog).queryByRole('checkbox', { name: 'Nikdy' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('checkbox', { name: 'Atmoskop' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByTestId('job-modal-additional-places')).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Zobrazit další portály' })).not.toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('button', { name: 'Ukončit vystavení' }))
+    expect(onConfirm).toHaveBeenCalledWith(['jobs', 'prace', 'ad-2-jobs'])
+  })
+
+  it('lists only running and ending-soon places in the unpublish variant', async () => {
+    const daysFromNow = (days: number) => {
+      const date = new Date()
+      date.setDate(date.getDate() + days)
+      return `${date.getDate()}. ${date.getMonth() + 1}. ${date.getFullYear()}`
+    }
+
+    render(
+      <JobModalActionPlaces
+        defaultOpen
+        title="Ukončit vystavení"
+        confirmLabel="Ukončit vystavení"
+        hideCostColumn
+        placesTableVariant="unpublish"
+        places={[
+          { id: 'running', name: 'Jobs.cz', startDate: '12. 7. 2026', endDate: daysFromNow(20) },
+          { id: 'soon', name: 'Prace.cz', startDate: '12. 7. 2026', endDate: daysFromNow(3) },
+          { id: 'ended', name: 'Kariérní stránky', startDate: '12. 7. 2026', endDate: daysFromNow(-10) },
+          { id: 'never', name: 'Nikdy' },
+        ]}
+        additionalPlaces={additionalPlaces}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getAllByTestId('job-modal-place-row')).toHaveLength(2)
+    expect(within(dialog).getByRole('checkbox', { name: 'Jobs.cz' })).toBeChecked()
+    expect(within(dialog).getByRole('checkbox', { name: 'Prace.cz' })).toBeChecked()
+    expect(within(dialog).queryByRole('checkbox', { name: 'Kariérní stránky' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('checkbox', { name: 'Nikdy' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Zobrazit další portály' })).not.toBeInTheDocument()
+  })
+
   it('hides the Cena column when hideCostColumn is set', async () => {
     render(
       <JobModalActionPlaces
@@ -235,7 +320,7 @@ describe('JobModalActionPlaces', () => {
         title="Ukončit vystavení"
         confirmLabel="Ukončit vystavení"
         hideCostColumn
-        placesTableVariant="unpublish"
+        placesTableVariant="prolong"
         places={[
           places[0],
           { id: 'new-portal', name: 'Atmoskop' },

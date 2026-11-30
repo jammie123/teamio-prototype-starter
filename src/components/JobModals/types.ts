@@ -9,6 +9,8 @@ export interface JobModalPublicationPlace {
   startDate?: string
   endDate?: string
   status?: JobPublicationStatus
+  /** When the kusovka was paused (`status: 'disabled'`); shown as `Pauznutý 11.1.2026`. */
+  pausedAt?: string
   priceLabel?: string
   credits?: number
   logoType?: JobPortalLogoType

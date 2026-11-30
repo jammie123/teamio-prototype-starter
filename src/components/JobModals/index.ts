@@ -36,6 +36,14 @@ export { JobPreviewUrlBar, type JobPreviewUrlBarProps } from './JobPreviewUrlBar
 export { JOB_PREVIEW_COPY } from './jobPreviewCopy'
 export { JobDetailStatsModal, type JobDetailStatsModalProps } from './JobDetailStatsModal'
 export type { JobDetailStatsModalStatus } from './JobDetailStatsModal'
+export { JobDetailStatsModalV2, type JobDetailStatsModalV2Props } from './JobDetailStatsModalV2'
+export {
+  countJobDetailStatsAdvertisements,
+  hasMultipleJobDetailStatsAdvertisements,
+  resolveJobDetailStatsPlaceAction,
+  resolveJobDetailStatsPlaceStatus,
+  type JobDetailStatsPlaceAction,
+} from './jobDetailStatsAdvertisements'
 export {
   JobDetailStatsChart,
   type JobDetailStatsChartProps,
@@ -66,8 +74,10 @@ export {
 } from './jobDetailStatsPeriod'
 export {
   buildDailySeries,
+  buildMultiAdvertisementPlaceRows,
   buildPlaceRowsFromTotals,
   jobDetailStatsFixtureForPeriod,
+  multiAdvertisementFixtureForPeriod,
   sampleJobDetailStatsJobTitle,
   sampleJobDetailStatsPublishedAt,
   sampleJobDetailStatsPublishedRecent,

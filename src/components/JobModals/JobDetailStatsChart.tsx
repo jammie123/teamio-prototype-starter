@@ -1,4 +1,12 @@
-import { useCallback, useId, useMemo, useState, type MouseEvent } from 'react'
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../lib/cn'
 import { formatCount } from '../JobShared/formatCount'
@@ -16,6 +24,10 @@ const VIEWBOX = { width: 800, height: 152 }
 const PLOT = { left: 44, right: 744, top: 8, bottom: 128 }
 const GRID_YS = [8, 38, 68, 98]
 const X_LABEL_Y = 144
+/** Axis label size on screen (`tm-text-xs`); the SVG scales, so labels are counter-scaled. */
+const AXIS_FONT_PX = 12
+/** Series line thickness on screen in px (non-scaling stroke, so it stays thin in wide charts). */
+const CHART_LINE_PX = 2
 
 export type JobDetailStatsSeriesKey = 'views' | 'reactions'
 
@@ -158,7 +170,7 @@ function ChartLegendLine({
         x2={width}
         y2={4}
         stroke={color}
-        strokeWidth={3}
+        strokeWidth={CHART_LINE_PX}
         strokeLinecap="round"
         strokeDasharray={dashed ? '6 5' : undefined}
       />
@@ -175,6 +187,32 @@ export function JobDetailStatsChart({
   className,
 }: JobDetailStatsChartProps) {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
+  const [svgWidth, setSvgWidth] = useState(0)
+
+  useLayoutEffect(() => {
+    const svg = svgRef.current
+    if (!svg) {
+      return undefined
+    }
+
+    const update = () => setSvgWidth(svg.getBoundingClientRect().width)
+    update()
+
+    if (typeof ResizeObserver === 'undefined') {
+      return undefined
+    }
+
+    const observer = new ResizeObserver(update)
+    observer.observe(svg)
+    return () => observer.disconnect()
+  }, [])
+
+  // Wider containers scale the whole viewBox up; keep axis text at AXIS_FONT_PX instead of growing.
+  // Narrower containers still shrink the text with the chart, as before.
+  const scale = svgWidth > 0 ? svgWidth / VIEWBOX.width : 1
+  const axisFontSize = Math.min(AXIS_FONT_PX, AXIS_FONT_PX / scale)
+  const axisBaselineOffset = axisFontSize / 3
 
   const maxViews = useMemo(
     () => Math.max(0, ...series.map((point) => point.views)),
@@ -242,6 +280,7 @@ export function JobDetailStatsChart({
 
       <div className="tm-relative tm-w-full tm-overflow-visible">
         <svg
+          ref={svgRef}
           viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`}
           width="100%"
           preserveAspectRatio="xMidYMid meet"
@@ -263,30 +302,30 @@ export function JobDetailStatsChart({
             strokeWidth={1}
           />
 
-          <g fontFamily="inherit" fontSize={12} fill="#666666" textAnchor="end">
+          <g fontFamily="inherit" fontSize={axisFontSize} fill="#666666" textAnchor="end">
             {viewTicks.map((tick) => (
               <text
                 key={`views-${tick}`}
                 x={36}
-                y={yForValue(tick, viewsMax, PLOT.bottom, PLOT.top) + 4}
+                y={yForValue(tick, viewsMax, PLOT.bottom, PLOT.top) + axisBaselineOffset}
               >
                 {formatCount(Math.round(tick))}
               </text>
             ))}
           </g>
-          <g fontFamily="inherit" fontSize={12} fill="#666666" textAnchor="start">
+          <g fontFamily="inherit" fontSize={axisFontSize} fill="#666666" textAnchor="start">
             {reactionTicks.map((tick) => (
               <text
                 key={`reactions-${tick}`}
                 x={754}
-                y={yForValue(tick, reactionsMax, PLOT.bottom, PLOT.top) + 4}
+                y={yForValue(tick, reactionsMax, PLOT.bottom, PLOT.top) + axisBaselineOffset}
               >
                 {formatCount(Math.round(tick))}
               </text>
             ))}
           </g>
 
-          <g fontFamily="inherit" fontSize={12} fill="#666666" textAnchor="middle">
+          <g fontFamily="inherit" fontSize={axisFontSize} fill="#666666" textAnchor="middle">
             {xLabelIndices.map((index) => {
               const width = PLOT.right - PLOT.left
               const lastIndex = Math.max(series.length - 1, 1)
@@ -303,7 +342,8 @@ export function JobDetailStatsChart({
             <polyline
               fill="none"
               stroke={JOB_DETAIL_STATS_CHART_STROKE.views}
-              strokeWidth={2.5}
+              strokeWidth={CHART_LINE_PX}
+              vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
               points={pointsToPolyline(series, 'views', viewsMax)}
@@ -315,7 +355,8 @@ export function JobDetailStatsChart({
             <polyline
               fill="none"
               stroke={JOB_DETAIL_STATS_CHART_STROKE.reactions}
-              strokeWidth={2.5}
+              strokeWidth={CHART_LINE_PX}
+              vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
               strokeDasharray="7 5"

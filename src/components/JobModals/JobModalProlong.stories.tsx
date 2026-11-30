@@ -5,6 +5,7 @@ import { JobModalProlong } from './JobModalProlong'
 import {
   additionalPlaces,
   creditsOnlyPlaces,
+  pausedKusovkaPlaces,
   placesByAdvertisementId,
   sampleAdvertisements,
   samplePlaces,
@@ -53,9 +54,27 @@ export const CreditsOnly: Story = {
   },
 }
 
+export const KusovkyPauznutyInzerat: Story = {
+  name: 'Kusovky pauznutý inzerát',
+  args: {
+    defaultOpen: true,
+    places: pausedKusovkaPlaces,
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog')
+    await expect(within(dialog).getAllByTestId('job-modal-place-status').map((el) => el.textContent)).toEqual([
+      'Pauznutý 11.1.2026',
+      'Pauznutý 11.1.2026',
+    ])
+    await expect(within(dialog).getAllByText('Zbývá 5 dní')).toHaveLength(2)
+    await expect(within(dialog).getAllByText('zdarma')).toHaveLength(2)
+  },
+}
+
 export const MultipleAdvertisements: Story = {
   args: {
     defaultOpen: true,
+    isMultipleAdvertisements: true,
     advertisementSections: [
       {
         advertisement: sampleAdvertisements[0],
@@ -67,6 +86,14 @@ export const MultipleAdvertisements: Story = {
         places: placesByAdvertisementId['ad-2'],
       },
     ],
+  },
+  play: async () => {
+    const dialog = await within(document.body).findByRole('dialog')
+    await expect(within(dialog).getAllByTestId('job-modal-places-table')).toHaveLength(1)
+    await expect(within(dialog).getByRole('columnheader', { name: 'Název inzerátu' })).toBeInTheDocument()
+    await expect(
+      within(dialog).queryByRole('button', { name: 'Zobrazit další portály' }),
+    ).not.toBeInTheDocument()
   },
 }
 

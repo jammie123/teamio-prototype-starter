@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { formatPublicationRange } from '../JobShared/advertisementSummary'
 import { JobModalBoost } from './JobModalBoost'
 import { JobModalProlong } from './JobModalProlong'
 import { JobModalPublish } from './JobModalPublish'
@@ -17,9 +18,26 @@ const places: JobModalPublicationPlace[] = [
   },
 ]
 
+function daysFromNow(days: number) {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return `${date.getDate()}. ${date.getMonth() + 1}. ${date.getFullYear()}`
+}
+
+const liveEndDate = daysFromNow(20)
+const livePlaces: JobModalPublicationPlace[] = [
+  {
+    id: 'jobs-live',
+    name: 'Jobs.cz',
+    startDate: '12. 7. 2026',
+    endDate: liveEndDate,
+    priceLabel: '1 290 Kč',
+  },
+]
+
 describe('JobModal action wrappers', () => {
   it.each([
-    ['Ukončit vystavení', () => <JobModalUnpublish defaultOpen places={places} />],
+    ['Ukončit vystavení', () => <JobModalUnpublish defaultOpen places={livePlaces} />],
     ['Prodloužit a znovu vystavit', () => <JobModalProlong defaultOpen places={places} />],
     ['Zveřejnit inzerát', () => <JobModalPublish defaultOpen places={places} />],
     ['Zvýraznit inzerát', () => <JobModalBoost defaultOpen places={places} />],
@@ -30,7 +48,7 @@ describe('JobModal action wrappers', () => {
   })
 
   it('uses default confirm labels', async () => {
-    const { rerender } = render(<JobModalUnpublish defaultOpen places={places} />)
+    const { rerender } = render(<JobModalUnpublish defaultOpen places={livePlaces} />)
     expect(await screen.findByRole('button', { name: 'Ukončit vystavení' })).toBeInTheDocument()
 
     rerender(<JobModalProlong defaultOpen places={places} />)
@@ -47,12 +65,14 @@ describe('JobModal action wrappers', () => {
   })
 
   it('keeps Cena off Unpublish, shows it on Prolong, and uses Inzerováno', async () => {
-    const { rerender } = render(<JobModalUnpublish defaultOpen places={places} />)
+    const { rerender } = render(<JobModalUnpublish defaultOpen places={livePlaces} />)
     const unpublish = await screen.findByRole('dialog')
     expect(within(unpublish).queryByRole('columnheader', { name: 'Cena' })).not.toBeInTheDocument()
     expect(within(unpublish).queryByText('1 290 Kč')).not.toBeInTheDocument()
     expect(within(unpublish).getByRole('columnheader', { name: 'Inzerováno' })).toBeInTheDocument()
-    expect(within(unpublish).getByText('12. 7. – 30. 9. 2026')).toBeInTheDocument()
+    expect(
+      within(unpublish).getByText(formatPublicationRange('12. 7. 2026', liveEndDate)),
+    ).toBeInTheDocument()
     expect(within(unpublish).queryByRole('columnheader', { name: 'Vystavení' })).not.toBeInTheDocument()
     expect(within(unpublish).queryByTestId('job-modal-places-summary')).not.toBeInTheDocument()
 

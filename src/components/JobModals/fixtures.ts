@@ -40,7 +40,7 @@ export const creditsOnlyPlaces: JobModalPublicationPlace[] = [
     name: 'Jobs.cz',
     description: 'Platba kredity Teamio',
     startDate: '12. 7. 2026',
-    endDate: '30. 9. 2026',
+    endDate: daysFromNow(45),
     credits: 12,
   },
   {
@@ -48,7 +48,31 @@ export const creditsOnlyPlaces: JobModalPublicationPlace[] = [
     name: 'Prace.cz',
     description: 'Platba kredity Teamio',
     startDate: '12. 7. 2026',
-    endDate: '30. 9. 2026',
+    endDate: daysFromNow(45),
+    credits: 8,
+  },
+]
+
+/** Paused kusovka: free to resume; remaining days until advertised end. */
+export const pausedKusovkaPlaces: JobModalPublicationPlace[] = [
+  {
+    id: 'jobs',
+    name: 'Jobs.cz',
+    description: 'Pauznutá kusovka',
+    startDate: '12. 7. 2026',
+    endDate: daysFromNow(5),
+    status: 'disabled',
+    pausedAt: '11.1.2026',
+    credits: 12,
+  },
+  {
+    id: 'prace',
+    name: 'Prace.cz',
+    description: 'Pauznutá kusovka',
+    startDate: '12. 7. 2026',
+    endDate: daysFromNow(5),
+    status: 'disabled',
+    pausedAt: '11.1.2026',
     credits: 8,
   },
 ]
@@ -59,7 +83,7 @@ export const singlePlace: JobModalPublicationPlace[] = [
     name: 'Jobs.cz',
     description: 'Inzerát na hlavní pracovní portál',
     startDate: '12. 7. 2026',
-    endDate: '30. 9. 2026',
+    endDate: daysFromNow(30),
     priceLabel: '1 290 Kč',
   },
 ]

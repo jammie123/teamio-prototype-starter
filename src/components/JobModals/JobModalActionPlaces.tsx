@@ -11,9 +11,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { JobModalFrame } from './JobModalFrame'
 import { JOB_MODAL_COPY } from './jobModalCopy'
 import {
+  JOB_MODAL_EMPTY_VALUE,
   formatAdvertisedFrom,
   formatNewPeriod,
+  formatPlaceCost,
   placeStatusLabel,
+  placeStatusToneClass,
   resolvePlaceRunStatus,
   resolveProlongConfirmLabel,
   sortPlacesByOldestAdvertised,
@@ -26,6 +29,7 @@ export type JobModalPlacesTableVariant = 'default' | 'unpublish' | 'prolong'
 /** Fixed widths so stacked advertisement tables keep the same column grid. */
 const PLACE_COLUMN_CLASS = {
   select: 'tm-w-10',
+  advertisement: 'tm-w-56',
   name: 'tm-w-56',
   advertised: 'tm-w-48',
   newPeriod: 'tm-w-52',
@@ -51,7 +55,17 @@ export interface JobModalActionPlacesProps extends StyleProps {
   onConfirm?: (selectedPlaceIds: string[]) => void
   hideCostColumn?: boolean
   placesTableVariant?: JobModalPlacesTableVariant
+  /**
+   * Several advertisements in one modal: renders a single merged table with an
+   * "Název inzerátu" column, a wider modal, and only places that ever ran
+   * (no "show additional places" toggle). The `unpublish` variant additionally
+   * lists only live places (running / ending soon), with or without this flag.
+   */
+  isMultipleAdvertisements?: boolean
 }
+
+/** Modal width for the multi-advertisement mode (default `wide` 900px + 20 %). */
+const MULTIPLE_ADVERTISEMENTS_MODAL_CLASS = '!tm-max-w-[1080px]'
 
 function toggleId(ids: string[], id: string) {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]
@@ -75,27 +89,39 @@ function resolveSections(
   ]
 }
 
-function formatPlaceCost(place: JobModalPublicationPlace) {
-  const parts: string[] = []
-  if (place.priceLabel) {
-    parts.push(place.priceLabel)
+/**
+ * Which places a variant lists:
+ * - unpublish: only places that are live (running / ending soon), there is nothing to end otherwise;
+ * - multi-advertisement mode: only places that ever ran (running, ending soon, ended).
+ */
+function resolvePlaceFilter(
+  placesTableVariant: JobModalPlacesTableVariant,
+  isMultipleAdvertisements: boolean,
+): ((place: JobModalPublicationPlace) => boolean) | undefined {
+  if (placesTableVariant === 'unpublish') {
+    return (place) => {
+      const status = resolvePlaceRunStatus(place)
+      return status === 'running' || status === 'endingSoon'
+    }
   }
-  if (place.credits != null) {
-    parts.push(`${place.credits} kreditů`)
+
+  if (isMultipleAdvertisements) {
+    return (place) => resolvePlaceRunStatus(place) !== 'never'
   }
-  return parts.join(' · ')
+
+  return undefined
 }
 
-function statusToneClass(status: ReturnType<typeof resolvePlaceRunStatus>) {
-  if (status === 'running') {
-    return 'tm-text-emotion-success-emphasis'
-  }
-
-  if (status === 'endingSoon') {
-    return 'tm-text-emotion-warning-emphasis'
-  }
-
-  return 'tm-text-secondary-default'
+function filterSections(
+  sections: JobModalAdvertisementSection[],
+  filter: (place: JobModalPublicationPlace) => boolean,
+  dropAdditionalPlaces: boolean,
+): JobModalAdvertisementSection[] {
+  return sections.map((section) => ({
+    ...section,
+    places: section.places.filter(filter),
+    additionalPlaces: dropAdditionalPlaces ? undefined : section.additionalPlaces?.filter(filter),
+  }))
 }
 
 function PlaceRow({
@@ -104,6 +130,8 @@ function PlaceRow({
   onToggle,
   hideCostColumn = false,
   placesTableVariant = 'default',
+  advertisementTitle,
+  showAdvertisementColumn = false,
   isLast = false,
 }: {
   place: JobModalPublicationPlace
@@ -111,6 +139,8 @@ function PlaceRow({
   onToggle: (id: string) => void
   hideCostColumn?: boolean
   placesTableVariant?: JobModalPlacesTableVariant
+  advertisementTitle?: string
+  showAdvertisementColumn?: boolean
   isLast?: boolean
 }) {
   const logoType = place.logoType ?? jobPortalLogoTypeFromChannel(place.name)
@@ -145,6 +175,19 @@ function PlaceRow({
           </span>
         </span>
       </TableCell>
+      {showAdvertisementColumn ? (
+        <TableCell
+          data-testid="job-modal-place-advertisement-title"
+          className={cn(cellClass, PLACE_COLUMN_CLASS.advertisement)}
+        >
+          <span
+            title={advertisementTitle}
+            className="tm-block tm-min-w-0 tm-truncate tm-text-sm tm-leading-tight tm-text-primary-default"
+          >
+            {advertisementTitle || JOB_MODAL_EMPTY_VALUE}
+          </span>
+        </TableCell>
+      ) : null}
       <TableCell
         className={cn(
           cellClass,
@@ -164,9 +207,9 @@ function PlaceRow({
           {showStatus ? (
             <span
               data-testid="job-modal-place-status"
-              className={cn('tm-leading-tight', statusToneClass(runStatus))}
+              className={cn('tm-leading-tight', placeStatusToneClass(runStatus))}
             >
-              {placeStatusLabel(runStatus)}
+              {placeStatusLabel(runStatus, place)}
             </span>
           ) : null}
         </span>
@@ -204,6 +247,7 @@ function PlacesTable({
   onToggleVisible,
   hideCostColumn = false,
   placesTableVariant = 'default',
+  advertisementTitles,
 }: {
   places: JobModalPublicationPlace[]
   additionalPlaces?: JobModalPublicationPlace[]
@@ -213,7 +257,10 @@ function PlacesTable({
   onToggleVisible: (placeIds: string[]) => void
   hideCostColumn?: boolean
   placesTableVariant?: JobModalPlacesTableVariant
+  /** When set, shows the "Název inzerátu" column (place object -> advertisement title). */
+  advertisementTitles?: Map<JobModalPublicationPlace, string>
 }) {
+  const showAdvertisementColumn = advertisementTitles !== undefined
   const isProlong = placesTableVariant === 'prolong'
   const dateColumnLabel =
     placesTableVariant === 'default'
@@ -238,6 +285,7 @@ function PlacesTable({
       <colgroup>
         <col className={PLACE_COLUMN_CLASS.select} />
         <col className={PLACE_COLUMN_CLASS.name} />
+        {showAdvertisementColumn ? <col className={PLACE_COLUMN_CLASS.advertisement} /> : null}
         <col className={PLACE_COLUMN_CLASS.advertised} />
         {isProlong ? <col className={PLACE_COLUMN_CLASS.newPeriod} /> : null}
         {hideCostColumn ? null : <col className={PLACE_COLUMN_CLASS.cost} />}
@@ -256,6 +304,11 @@ function PlacesTable({
           <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.name)}>
             {JOB_MODAL_COPY.columns.placeName}
           </TableHeader>
+          {showAdvertisementColumn ? (
+            <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.advertisement)}>
+              {JOB_MODAL_COPY.columns.advertisementTitle}
+            </TableHeader>
+          ) : null}
           <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.advertised, 'tm-whitespace-nowrap')}>
             {dateColumnLabel}
           </TableHeader>
@@ -280,6 +333,8 @@ function PlacesTable({
             onToggle={onToggle}
             hideCostColumn={hideCostColumn}
             placesTableVariant={placesTableVariant}
+            advertisementTitle={advertisementTitles?.get(place)}
+            showAdvertisementColumn={showAdvertisementColumn}
             isLast={place.id === lastPlaceId}
           />
         ))}
@@ -292,6 +347,8 @@ function PlacesTable({
                 onToggle={onToggle}
                 hideCostColumn={hideCostColumn}
                 placesTableVariant={placesTableVariant}
+                advertisementTitle={advertisementTitles?.get(place)}
+                showAdvertisementColumn={showAdvertisementColumn}
                 isLast={place.id === lastPlaceId}
               />
             ))
@@ -320,9 +377,23 @@ export function JobModalActionPlaces({
   onConfirm,
   hideCostColumn = false,
   placesTableVariant = 'default',
+  isMultipleAdvertisements = false,
   className,
 }: JobModalActionPlacesProps) {
-  const sections = resolveSections(places, additionalPlaces, advertisementSections)
+  const resolvedSections = resolveSections(places, additionalPlaces, advertisementSections)
+  const placeFilter = resolvePlaceFilter(placesTableVariant, isMultipleAdvertisements)
+  const sections = placeFilter
+    ? filterSections(resolvedSections, placeFilter, isMultipleAdvertisements)
+    : resolvedSections
+  const mergedPlaces = sections.flatMap((section) => section.places)
+  const advertisementTitles = new Map<JobModalPublicationPlace, string>(
+    sections.flatMap((section) =>
+      section.places.map((place): [JobModalPublicationPlace, string] => [
+        place,
+        section.advertisement.title,
+      ]),
+    ),
+  )
   const isControlled = selectedPlaceIds !== undefined
   const [uncontrolledIds, setUncontrolledIds] = useState(
     () => defaultSelectedPlaceIds ?? sections.flatMap((section) => section.places.map((place) => place.id)),
@@ -385,9 +456,25 @@ export function JobModalActionPlaces({
       footerEnd={
         showSummary ? <span data-testid="job-modal-places-summary">{summary}</span> : undefined
       }
-      className={className}
+      className={cn(isMultipleAdvertisements && MULTIPLE_ADVERTISEMENTS_MODAL_CLASS, className)}
     >
-      {sections.map((section, index) => {
+      {isMultipleAdvertisements ? (
+        <div
+          data-testid="job-modal-advertisement-section"
+          className="tm-flex tm-flex-col tm-gap-2"
+        >
+          <PlacesTable
+            places={mergedPlaces}
+            selectedIds={selectedIds}
+            onToggle={togglePlace}
+            onToggleVisible={toggleVisiblePlaces}
+            hideCostColumn={hideCostColumn}
+            placesTableVariant={placesTableVariant}
+            advertisementTitles={advertisementTitles}
+          />
+        </div>
+      ) : null}
+      {(isMultipleAdvertisements ? [] : sections).map((section, index) => {
         const sectionKey = section.advertisement.id || `untitled-${index}`
         const extraPlaces = section.additionalPlaces ?? []
         const hasAdditionalPlaces = extraPlaces.length > 0

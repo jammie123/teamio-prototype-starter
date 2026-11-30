@@ -1,5 +1,6 @@
 import {
   formatPublicationRange,
+  formatRemainingDaysLabel,
   getRemainingCalendarDays,
   isEndingSoonDays,
 } from '../JobShared/advertisementSummary'
@@ -9,7 +10,7 @@ import type { JobModalPublicationPlace } from './types'
 export const JOB_MODAL_PROLONG_DAYS = 30
 export const JOB_MODAL_EMPTY_VALUE = '–'
 
-export type JobModalPlaceRunStatus = 'running' | 'endingSoon' | 'ended' | 'never'
+export type JobModalPlaceRunStatus = 'running' | 'endingSoon' | 'ended' | 'paused' | 'never'
 
 export type JobModalNewPeriod = {
   kind: 'extend' | 'republish'
@@ -44,6 +45,27 @@ export function formatAdvertisedFrom(place: JobModalPublicationPlace) {
   }
 
   return formatPublicationRange(place.startDate, place.endDate)
+}
+
+/** Normalize a Czech pause date to compact `D.M.YYYY` (e.g. `11.1.2026`). */
+export function formatPausedAtCompact(value: string, now = new Date()) {
+  const parsed = parseCzechDate(value, now)
+  return parsed ? formatCzechDateCompact(parsed) : value.trim()
+}
+
+export function formatPlaceCost(place: JobModalPublicationPlace, now = new Date()) {
+  if (resolvePlaceRunStatus(place, now) === 'paused') {
+    return 'zdarma'
+  }
+
+  const parts: string[] = []
+  if (place.priceLabel) {
+    parts.push(place.priceLabel)
+  }
+  if (place.credits != null) {
+    parts.push(`${place.credits} kreditů`)
+  }
+  return parts.join(' · ')
 }
 
 function advertisedTimestamp(value: string | undefined, now: Date) {
@@ -92,7 +114,7 @@ export function isExtendPlace(place: JobModalPublicationPlace, now = new Date())
 
 export function isRepublishPlace(place: JobModalPublicationPlace, now = new Date()) {
   const status = resolvePlaceRunStatus(place, now)
-  return status === 'ended' || status === 'never'
+  return status === 'ended' || status === 'paused' || status === 'never'
 }
 
 export function resolveProlongConfirmLabel(
@@ -119,6 +141,10 @@ export function resolvePlaceRunStatus(
 ): JobModalPlaceRunStatus {
   if (!place.startDate?.trim()) {
     return 'never'
+  }
+
+  if (place.status === 'disabled') {
+    return 'paused'
   }
 
   if (place.endDate) {
@@ -148,7 +174,11 @@ export function resolvePlaceRunStatus(
   return 'running'
 }
 
-export function placeStatusLabel(status: JobModalPlaceRunStatus) {
+export function placeStatusLabel(
+  status: JobModalPlaceRunStatus,
+  place?: Pick<JobModalPublicationPlace, 'pausedAt'>,
+  now = new Date(),
+) {
   switch (status) {
     case 'running':
       return 'běží'
@@ -156,13 +186,43 @@ export function placeStatusLabel(status: JobModalPlaceRunStatus) {
       return 'brzy končí'
     case 'ended':
       return 'ukončeno'
+    case 'paused': {
+      const pausedAt = place?.pausedAt?.trim()
+      return pausedAt ? `Pauznutý ${formatPausedAtCompact(pausedAt, now)}` : 'Pauznutý'
+    }
     case 'never':
       return JOB_MODAL_EMPTY_VALUE
   }
 }
 
+/** Text colour utility for the run status label (běží / brzy končí / ukončeno / Pauznutý). */
+export function placeStatusToneClass(status: JobModalPlaceRunStatus) {
+  if (status === 'running') {
+    return 'tm-text-emotion-success-emphasis'
+  }
+
+  if (status === 'endingSoon') {
+    return 'tm-text-emotion-warning-emphasis'
+  }
+
+  return 'tm-text-secondary-default'
+}
+
 export function formatNewPeriod(place: JobModalPublicationPlace, now = new Date()): JobModalNewPeriod {
   const status = resolvePlaceRunStatus(place, now)
+
+  if (status === 'paused' && place.endDate) {
+    const remaining = getRemainingCalendarDays(place.endDate, now)
+
+    if (remaining !== undefined && remaining >= 0) {
+      return {
+        kind: 'republish',
+        title: `Zbývá ${formatRemainingDaysLabel(remaining)}`,
+        range: formatAdvertisedFrom(place),
+      }
+    }
+  }
+
   const extend = status === 'running' || status === 'endingSoon'
   const start = extend ? (parseCzechDate(place.endDate ?? '', now) ?? now) : now
   const end = addCalendarDays(start, JOB_MODAL_PROLONG_DAYS - 1)

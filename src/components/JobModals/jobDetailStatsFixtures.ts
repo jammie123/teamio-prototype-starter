@@ -154,6 +154,75 @@ export function jobDetailStatsFixtureForPeriod(
   }
 }
 
+/**
+ * Rows of one job with two advertisements covering every run status
+ * (běží, brzy končí, ukončeno) relative to `today`.
+ */
+export function buildMultiAdvertisementPlaceRows(
+  today: Date = new Date(),
+): JobDetailStatsPublicationRow[] {
+  const shift = (days: number) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + days)
+    return toDateOnlyIso(date)
+  }
+
+  return [
+    {
+      id: 'ad-1-jobs-cz',
+      placeName: 'Jobs.cz',
+      logoType: 'jobs-cz',
+      url: 'https://www.jobs.cz',
+      advertisementId: 'ad-1',
+      advertisementTitle: 'Projektový manažer (m/ž)',
+      views: 4120,
+      reactions: 186,
+      startDate: shift(-20),
+      endDate: shift(40),
+    },
+    {
+      id: 'ad-1-prace-cz',
+      placeName: 'Práce.cz',
+      logoType: 'prace-cz',
+      url: 'https://www.prace.cz',
+      advertisementId: 'ad-1',
+      advertisementTitle: 'Projektový manažer (m/ž)',
+      views: 1980,
+      reactions: 64,
+      startDate: shift(-56),
+      endDate: shift(4),
+    },
+    {
+      id: 'ad-2-jobs-cz',
+      placeName: 'Jobs.cz',
+      logoType: 'jobs-cz',
+      url: 'https://www.jobs.cz',
+      advertisementId: 'ad-2',
+      advertisementTitle: 'Senior Project Manager (remote friendly, English speaking team, Prague)',
+      views: 2310,
+      reactions: 97,
+      startDate: shift(-90),
+      endDate: shift(-10),
+    },
+  ]
+}
+
+export function multiAdvertisementFixtureForPeriod(
+  period: JobDetailStatsPeriod,
+  publishedAt: string,
+  today: Date = new Date(),
+) {
+  const fixture = jobDetailStatsFixtureForPeriod(period, publishedAt, today)
+
+  return {
+    series: fixture.series,
+    summary: {
+      periodStartDate: fixture.summary.periodStartDate,
+      periodEndDate: fixture.summary.periodEndDate,
+      places: buildMultiAdvertisementPlaceRows(today),
+    } satisfies JobDetailStatsSummary,
+  }
+}
+
 export const sampleJobDetailStatsJobTitle = 'Projektový manažer (m/ž)'
 
 export const sampleJobDetailStatsPublishedAt = '2026-08-01'

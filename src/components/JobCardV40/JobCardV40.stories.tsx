@@ -190,6 +190,18 @@ export const ManyAssignees: Story = {
   },
 }
 
+export const HighlightPromo: Story = {
+  name: 'Máte málo reakcí?',
+  args: {
+    showHighlightPromo: true,
+    onHighlightPromoConfirm: fn(),
+    onHighlightPromoLater: fn(),
+    onEditAdvertisementText: fn(),
+    onFillSalary: fn(),
+    onCompareSalary: fn(),
+  },
+}
+
 export const BulkAction: Story = {
   name: 'Hromadné akce',
   args: {

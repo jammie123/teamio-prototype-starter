@@ -1,10 +1,15 @@
-import { forwardRef, type HTMLAttributes } from 'react'
+import { forwardRef, useState, type HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
 import { Card } from '../Card'
 import { Checkbox } from '../Checkbox'
 import { JobMenu } from '../JobMenu'
+import {
+  HighlightPromoModal,
+  type HighlightPromoChoice,
+} from '../JobModals/HighlightPromoModal'
 import type { JobCardMenuHandlers } from '../JobShared/jobCardMenu'
+import { HighlightPromoButton } from './HighlightPromoButton'
 import { JobCardAdvertisements } from './JobCardAdvertisements'
 import type { JobAssigneePerson } from './JobAssignee'
 import { JobCardHeader } from './JobCardHeader'
@@ -52,6 +57,21 @@ export interface JobCardV40Props
   isBulkAction?: boolean
   isSelected?: boolean
   onBulkSelectChange?: (selected: boolean) => void
+  /**
+   * Shows the "Máte málo reakcí?" button next to the pipeline. Click opens HighlightPromoModal.
+   * Only rendered where the pipeline is (not for drafts or the Hiring Manager view).
+   */
+  showHighlightPromo?: boolean
+  /** Primary button in the promo dialog; receives the chosen option. */
+  onHighlightPromoConfirm?: (choice: HighlightPromoChoice) => void
+  /** "Později" in the promo dialog. */
+  onHighlightPromoLater?: () => void
+  /** "Upravit text" in the promo dialog. */
+  onEditAdvertisementText?: () => void
+  /** "Doplnit mzdu" in the promo dialog. */
+  onFillSalary?: () => void
+  /** "Porovnat" in the promo dialog. */
+  onCompareSalary?: () => void
 }
 
 /**
@@ -95,12 +115,19 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
     isBulkAction = false,
     isSelected = false,
     onBulkSelectChange,
+    showHighlightPromo = false,
+    onHighlightPromoConfirm,
+    onHighlightPromoLater,
+    onEditAdvertisementText,
+    onFillSalary,
+    onCompareSalary,
     now,
     className,
     ...rest
   },
   ref,
 ) {
+  const [highlightPromoOpen, setHighlightPromoOpen] = useState(false)
   const isDraft = status === 'draft'
   const isArchived = status === 'archived'
   const hasAdvertisementStatus = status === 'published' || status === 'unpublished' || isArchived
@@ -113,6 +140,7 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
   )
   const isMuted = hasAdvertisementStatus && advertisementColumn.isMuted
   const hasNote = Boolean(note?.text.trim())
+  const showPromoButton = showHighlightPromo && !isDraft && !isHiringManager && Boolean(candidates)
 
   return (
     <Card
@@ -205,12 +233,22 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
             {!isDraft ? (
               <>
                 {candidates ? (
-                  <div data-testid="job-card-pipeline" className="tm-w-full tm-shrink-0">
+                  <div
+                    data-testid="job-card-pipeline"
+                    className={cn(
+                      'tm-w-full tm-shrink-0',
+                      showPromoButton &&
+                        'tm-flex tm-flex-col tm-gap-2 md:tm-flex-row md:tm-items-center md:tm-gap-6',
+                    )}
+                  >
                     <JobPipeline
                       candidates={candidates}
                       onStatClick={onCandidatesClick}
                       isHiringManager={isHiringManager}
                     />
+                    {showPromoButton ? (
+                      <HighlightPromoButton onClick={() => setHighlightPromoOpen(true)} />
+                    ) : null}
                   </div>
                 ) : null}
                 {hasNote && !isHiringManager ? (
@@ -237,6 +275,17 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
           />
         ) : null}
       </div>
+      {showPromoButton ? (
+        <HighlightPromoModal
+          open={highlightPromoOpen}
+          onOpenChange={setHighlightPromoOpen}
+          onConfirm={onHighlightPromoConfirm}
+          onLater={onHighlightPromoLater}
+          onEditText={onEditAdvertisementText}
+          onFillSalary={onFillSalary}
+          onCompareSalary={onCompareSalary}
+        />
+      ) : null}
     </Card>
   )
 })

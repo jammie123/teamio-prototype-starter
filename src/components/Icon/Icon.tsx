@@ -30,6 +30,7 @@ import {
   Hourglass,
   Home,
   Info,
+  Lightbulb,
   Link2,
   ListChecks,
   Mail,
@@ -65,6 +66,7 @@ import {
   CandidateMoveIcon,
   ClockIcon,
   OpalIcon,
+  SalaryIcon,
   SingleManTimeIcon,
   StopReasonIcon,
   ThumbDownIcon,
@@ -113,6 +115,7 @@ const iconMap = {
   paperclip: Paperclip,
   star: Star,
   sparkles: Sparkles,
+  lightbulb: Lightbulb,
   tag: Tag,
   phone: Phone,
   ban: Ban,
@@ -143,6 +146,7 @@ const customIconMap = {
   'stop-reason': StopReasonIcon,
   'view-off': ViewOffIcon,
   translate: TranslateIcon,
+  salary: SalaryIcon,
 } as const satisfies Record<string, LucideIcon>
 
 export type KnownIconName = keyof typeof iconMap | keyof typeof customIconMap

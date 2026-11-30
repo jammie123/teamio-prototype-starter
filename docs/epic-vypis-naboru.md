@@ -267,6 +267,7 @@ Velikosti: `default` \| `wide` \| `full` \| `fullscreen`.
 | `JobModalPublish` | Publikovat |
 | `JobModalBoost` | Zvýraznit |
 | `JobModalTop` | Topovat |
+| `HighlightPromoModal` | Promo „Získejte víc reakcí“ (tlačítko „Máte málo reakcí?“ u pipeline) |
 | `JobPreviewModal` | Náhled inzerátu |
 | `JobDetailStatsModal` | Statistiky / přehled inzerce |
 

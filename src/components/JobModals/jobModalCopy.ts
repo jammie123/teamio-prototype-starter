@@ -38,4 +38,39 @@ export const JOB_MODAL_COPY = {
     title: 'Topovat',
     confirm: 'Topovat',
   },
+  highlightPromo: {
+    title: 'Získejte víc reakcí',
+    description: 'Inzerát uvidí víc kandidátů, když ho zvýrazníte nebo topujete.',
+    later: 'Později',
+    choices: {
+      top: {
+        title: 'Topovat inzerát',
+        description: 'Zobrazí se na předních pozicích ve výpisu nabídek.',
+        confirm: 'Topovat inzerát',
+      },
+      highlight: {
+        title: 'Zvýraznit inzerát',
+        description: 'Barevně vynikne mezi ostatními nabídkami.',
+        confirm: 'Zvýraznit inzerát',
+      },
+    },
+    tipsTitle: 'Nejdřív zkuste zdarma',
+    tips: {
+      editText: {
+        title: 'Zkontrolujte text inzerátu',
+        description: 'Srozumitelný popis a jasné požadavky přitahují víc lidí.',
+        action: 'Upravit text',
+      },
+      fillSalary: {
+        title: 'Zveřejněte mzdu',
+        description: 'Inzerát zatím mzdu neobsahuje.',
+        action: 'Doplnit mzdu',
+      },
+      compareSalary: {
+        title: 'Ověřte, že je mzda konkurenceschopná',
+        description: 'Porovnejte ji s podobnými pozicemi na trhu.',
+        action: 'Porovnat',
+      },
+    },
+  },
 } as const

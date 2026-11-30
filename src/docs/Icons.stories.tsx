@@ -63,6 +63,7 @@ const ICON_LABELS: Record<KnownIconName, string> = {
   clock: 'Čas',
   'view-off': 'Skrýt',
   translate: 'Přeložit',
+  salary: 'Mzda',
   'list-checks': 'Kritéria',
   minus: 'Odebrat',
   copy: 'Kopírovat',

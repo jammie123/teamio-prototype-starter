@@ -73,6 +73,9 @@ Prahy jsou konstanty v `lib/advertisementModel.ts`: `ENDING_SOON_DAYS = 7`, `REC
   Jen JobCardV40.
 - **Prezentační jednotka** (`department`): zobrazí se za názvem po tečce.
 - **Název inzerátu** (`showAdvertisementTitle`): nad stavem inzerce, když je více inzerátů.
+- **Promo „Máte málo reakcí?“** (`showHighlightPromo`): kompaktní tlačítko vedle pipeline (`flex-row` od `md`).
+  Klik otevře `HighlightPromoModal` (Jobs/JobModals). Zobrazuje se jen tam, kde je pipeline
+  (ne u rozpracovaného náboru a ne v pohledu Hiring Managera).
 
 ## Callbacky
 
@@ -84,6 +87,8 @@ Prahy jsou konstanty v `lib/advertisementModel.ts`: `ENDING_SOON_DAYS = 7`, `REC
 | `onExpandNote` | Klik na poznámku. |
 | `onViewStatisticsClick`, `onAdvertisementDetailClick` | Počet zhlédnutí a „Přehled“ ve statistikách. |
 | `onAdvertisementPreviewClick` | Ikona Náhled, odkaz na inzerát v hover kartě, „Zobrazit náhled“ v prázdném stavu. |
+| `onHighlightPromoConfirm(choice)`, `onHighlightPromoLater` | Hlavní tlačítko (`top` / `highlight`) a „Později“ v promo dialogu; dialog se po obou zavře. |
+| `onEditAdvertisementText`, `onFillSalary`, `onCompareSalary` | „Upravit text“, „Doplnit mzdu“, „Porovnat“ v sekci „Nejdřív zkuste zdarma“. |
 | `onCreateAdvertisement` | „Publikovat“ v prázdném stavu a „Vystavit inzerát“ v JobMenu (bez inzerce → job ad form / Inzeráty). |
 
 ## Testovací selektory
@@ -130,6 +135,10 @@ Bez poznámky:
 Prezentační jednotka:
 
 <Canvas of={JobCardV40Stories.PresentationUnit} />
+
+Tlačítko „Máte málo reakcí?“ (`showHighlightPromo`):
+
+<Canvas of={JobCardV40Stories.HighlightPromo} />
 
 ## Props
 

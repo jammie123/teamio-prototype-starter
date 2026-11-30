@@ -646,4 +646,84 @@ describe('JobCardV40', () => {
     expect(toolbar).toContainElement(checkbox)
     expect(toolbar).toContainElement(menu)
   })
+
+  describe('showHighlightPromo', () => {
+    it('hides the promo button by default', () => {
+      renderJobCard()
+
+      expect(screen.queryByTestId('job-card-highlight-promo')).not.toBeInTheDocument()
+    })
+
+    it('shows the promo button next to the pipeline in a flex row', () => {
+      renderJobCard({ showHighlightPromo: true })
+
+      const pipeline = screen.getByTestId('job-card-pipeline')
+      const button = screen.getByRole('button', { name: 'Máte málo reakcí?' })
+
+      expect(pipeline).toContainElement(screen.getByTestId('job-card-stats'))
+      expect(pipeline).toContainElement(button)
+      expect(pipeline.className).toContain('md:tm-flex-row')
+    })
+
+    it('does not show the promo button for drafts, Hiring Manager or without candidates', () => {
+      const { rerender } = renderJobCard({ showHighlightPromo: true, status: 'draft' })
+      expect(screen.queryByTestId('job-card-highlight-promo')).not.toBeInTheDocument()
+
+      rerender(
+        <JobCardV40
+          title="Job"
+          showHighlightPromo
+          isHiringManager
+          candidates={{ toAssess: 4, total: 52 }}
+        />,
+      )
+      expect(screen.queryByTestId('job-card-highlight-promo')).not.toBeInTheDocument()
+
+      rerender(<JobCardV40 title="Job" showHighlightPromo />)
+      expect(screen.queryByTestId('job-card-highlight-promo')).not.toBeInTheDocument()
+    })
+
+    it('opens the dialog on click and forwards confirm and later', async () => {
+      const user = userEvent.setup()
+      const onHighlightPromoConfirm = vi.fn()
+      const onHighlightPromoLater = vi.fn()
+      renderJobCard({ showHighlightPromo: true, onHighlightPromoConfirm, onHighlightPromoLater })
+
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Máte málo reakcí?' }))
+      expect(await screen.findByRole('dialog', { name: 'Získejte víc reakcí' })).toBeInTheDocument()
+
+      await user.click(screen.getByRole('radio', { name: /Topovat inzerát/ }))
+      await user.click(screen.getByTestId('highlight-promo-confirm'))
+      expect(onHighlightPromoConfirm).toHaveBeenCalledWith('top')
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'Máte málo reakcí?' }))
+      await user.click(await screen.findByRole('button', { name: 'Později' }))
+      expect(onHighlightPromoLater).toHaveBeenCalledOnce()
+    })
+
+    it('forwards the free tip actions', async () => {
+      const user = userEvent.setup()
+      const onEditAdvertisementText = vi.fn()
+      const onFillSalary = vi.fn()
+      const onCompareSalary = vi.fn()
+      renderJobCard({
+        showHighlightPromo: true,
+        onEditAdvertisementText,
+        onFillSalary,
+        onCompareSalary,
+      })
+
+      await user.click(screen.getByRole('button', { name: 'Máte málo reakcí?' }))
+      await user.click(await screen.findByRole('button', { name: 'Upravit text' }))
+      await user.click(screen.getByRole('button', { name: 'Doplnit mzdu' }))
+      await user.click(screen.getByRole('button', { name: 'Porovnat' }))
+
+      expect(onEditAdvertisementText).toHaveBeenCalledOnce()
+      expect(onFillSalary).toHaveBeenCalledOnce()
+      expect(onCompareSalary).toHaveBeenCalledOnce()
+    })
+  })
 })

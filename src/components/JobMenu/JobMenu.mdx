@@ -34,7 +34,7 @@ import { JobMenu } from '@teamio/starter/components'
 
 | Akce | Kdy se zobrazí |
 | --- | --- |
-| `Ukončit vystavování` | Je nějaká inzerce. Bez inzerce se nezobrazí. |
+| `Ukončit vystavování` | Bez inzerce nebo u běžící inzerce. U ukončené inzerce se nezobrazí. |
 | `Prodloužit a znovuvystavit` | Vždy. |
 | `Zvýraznit` | Jen u běžící inzerce. |
 | `Topovat` | Jen u běžící inzerce. |
@@ -45,7 +45,7 @@ import { JobMenu } from '@teamio/starter/components'
 | --- | --- | --- | --- |
 | 1 | Editovat nábor | `onEditJob` | – |
 | 2 | Duplikovat | `onDuplicateJob` | – |
-| 3 | Ukončit vystavování | `onEndPublication` | je nějaká inzerce |
+| 3 | Ukončit vystavování | `onEndPublication` | bez inzerce nebo běžící inzerce |
 | 4 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
 | 5 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
 | 6 | Topovat | `onTopAdvertisement` | běžící inzerce |

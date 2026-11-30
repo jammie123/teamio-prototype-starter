@@ -50,7 +50,8 @@ export function hasRunningAdvertising(advertisements: JobAdvertisement[] = []) {
 /**
  * The menu is a single flat list in a fixed order. Actions without a handler
  * are left out, and the advertisement actions follow the state of the advertising:
- * - Ukončit vystavování needs any advertising (running or ended),
+ * - Ukončit vystavování when there is no advertising or running advertising
+ *   (hidden for ended-only advertising),
  * - Prodloužit a znovuvystavit is always offered,
  * - Zvýraznit and Topovat need running advertising.
  */
@@ -69,6 +70,7 @@ export function buildJobMenuItems({
 }: BuildJobMenuItemsOptions): JobCardMenuItem[] {
   const hasAds = hasAdvertising(advertisements)
   const hasRunningAds = hasRunningAdvertising(advertisements)
+  const canEndPublication = !hasAds || hasRunningAds
 
   const candidates: Array<JobCardMenuItem & { enabled: boolean }> = [
     { id: 'job-edit', label: JOB_MENU_LABELS.editJob, onClick: onEditJob, enabled: true },
@@ -82,7 +84,7 @@ export function buildJobMenuItems({
       id: 'advertisement-end-publication',
       label: JOB_MENU_LABELS.endPublication,
       onClick: onEndPublication,
-      enabled: hasAds,
+      enabled: canEndPublication,
     },
     {
       id: 'advertisement-extend',

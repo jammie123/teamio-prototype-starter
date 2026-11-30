@@ -113,8 +113,22 @@ describe('JobMenu', () => {
     expect(optionLabels()).toContain('Topovat')
   })
 
-  it('hides Zvýraznit and Topovat but keeps Ukončit and Prodloužit for ended advertising', async () => {
+  it('hides Ukončit, Zvýraznit and Topovat but keeps Prodloužit for ended advertising', async () => {
     await openMenu([endedAdvertisement])
+
+    expect(optionLabels()).toEqual([
+      'Editovat nábor',
+      'Duplikovat',
+      'Prodloužit a znovuvystavit',
+      'Přidat poznámku',
+      'Zapojit kolegu',
+      'Předat nábor',
+      'Archivovat',
+    ])
+  })
+
+  it('offers Ukončit and Prodloužit without advertising, but not Zvýraznit or Topovat', async () => {
+    await openMenu([])
 
     expect(optionLabels()).toEqual([
       'Editovat nábor',
@@ -128,24 +142,10 @@ describe('JobMenu', () => {
     ])
   })
 
-  it('hides Ukončit, Zvýraznit and Topovat without advertising but still offers Prodloužit', async () => {
-    await openMenu([])
-
-    expect(optionLabels()).toEqual([
-      'Editovat nábor',
-      'Duplikovat',
-      'Prodloužit a znovuvystavit',
-      'Přidat poznámku',
-      'Zapojit kolegu',
-      'Předat nábor',
-      'Archivovat',
-    ])
-  })
-
-  it('does not count an advertisement without portals as advertising', async () => {
+  it('treats an advertisement without portals like no advertising', async () => {
     await openMenu([{ id: 'ad', title: 'Zatím nevystavený', publications: [] }])
 
-    expect(optionLabels()).not.toContain('Ukončit vystavování')
+    expect(optionLabels()).toContain('Ukončit vystavování')
     expect(optionLabels()).toContain('Prodloužit a znovuvystavit')
   })
 

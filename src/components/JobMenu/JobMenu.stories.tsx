@@ -98,8 +98,10 @@ export const EndedAdvertising: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByTestId('job-menu-toggle'))
-    await expect(canvas.getByRole('option', { name: 'Ukončit vystavování' })).toBeVisible()
     await expect(canvas.getByRole('option', { name: 'Prodloužit a znovuvystavit' })).toBeVisible()
+    await expect(
+      canvas.queryByRole('option', { name: 'Ukončit vystavování' }),
+    ).not.toBeInTheDocument()
     await expect(canvas.queryByRole('option', { name: 'Zvýraznit' })).not.toBeInTheDocument()
     await expect(canvas.queryByRole('option', { name: 'Topovat' })).not.toBeInTheDocument()
   },
@@ -114,12 +116,10 @@ export const NoAdvertisements: Story = {
     const canvas = within(canvasElement)
     await userEvent.click(canvas.getByTestId('job-menu-toggle'))
     await expect(canvas.getByRole('option', { name: 'Editovat nábor' })).toBeVisible()
+    await expect(canvas.getByRole('option', { name: 'Ukončit vystavování' })).toBeVisible()
     await expect(canvas.getByRole('option', { name: 'Prodloužit a znovuvystavit' })).toBeVisible()
     await expect(canvas.getByRole('option', { name: 'Přidat poznámku' })).toBeVisible()
     await expect(canvas.queryByRole('option', { name: 'Zvýraznit' })).not.toBeInTheDocument()
     await expect(canvas.queryByRole('option', { name: 'Topovat' })).not.toBeInTheDocument()
-    await expect(
-      canvas.queryByRole('option', { name: 'Ukončit vystavování' }),
-    ).not.toBeInTheDocument()
   },
 }

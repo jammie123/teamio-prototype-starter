@@ -101,7 +101,7 @@ Stav z `buildAdvertisementModel` (prahy: `ENDING_SOON_DAYS = 7`, `RECENTLY_ENDED
 | --- | --- | --- | --- |
 | 1 | Editovat nábor | `onEditJob` | – |
 | 2 | Duplikovat | `onDuplicateJob` | – |
-| 3 | Ukončit vystavování | `onEndPublication` | je nějaká inzerce |
+| 3 | Ukončit vystavování | `onEndPublication` | bez inzerce nebo běžící inzerce |
 | 4 | Prodloužit a znovuvystavit | `onExtendAndRepublish` | vždy |
 | 5 | Zvýraznit | `onHighlightAdvertisement` | běžící inzerce |
 | 6 | Topovat | `onTopAdvertisement` | běžící inzerce |

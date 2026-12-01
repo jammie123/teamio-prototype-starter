@@ -141,6 +141,17 @@ export {
   type JobCandidateStat as JobCardV40CandidateStat,
   type JobCardNote as JobCardV40Note,
 } from './JobCardV40'
+export {
+  JobCardV50,
+  AdvertisementWidget as JobCardV50AdvertisementWidget,
+  AdvertisementStats as JobCardV50AdvertisementStats,
+  type JobCardV50Props,
+  type AdvertisementWidgetProps as JobCardV50AdvertisementWidgetProps,
+  type AdvertisementStatsProps as JobCardV50AdvertisementStatsProps,
+  type JobCardCandidates as JobCardV50Candidates,
+  type JobCandidateStat as JobCardV50CandidateStat,
+  type JobCardNote as JobCardV50Note,
+} from './JobCardV50'
 export { JobAssigneePeople, type JobAssigneePeopleProps } from './JobAssigneePeople/JobAssigneePeople'
 export { IconButton, type IconButtonProps } from './IconButton'
 export { JobMenu, JOB_MENU_LABEL, type JobMenuProps } from './JobMenu'

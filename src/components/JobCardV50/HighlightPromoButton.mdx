@@ -1,0 +1,32 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks'
+import * as HighlightPromoButtonStories from './HighlightPromoButton.stories'
+
+<Meta of={HighlightPromoButtonStories} />
+
+# HighlightPromoButton
+
+Kompaktní tlačítko „Máte málo reakcí?“ vedle pipeline kandidátů. Karta ho zobrazí přes `showHighlightPromo`;
+klik otevře dialog `HighlightPromoModal` (Jobs/JobModals).
+
+```tsx
+import { HighlightPromoButton } from '@teamio/starter/components/JobCardV50'
+
+<HighlightPromoButton onClick={() => setOpen(true)} />
+```
+
+## Pravidla
+
+- Oranžový outline, ikona žárovky v kolečku a chevron vpravo.
+- Na mobilu je pod pipeline, od `md` vedle ní (`flex-row`), svisle na střed.
+
+## Selektory
+
+`job-card-highlight-promo`.
+
+## Stavy
+
+<Canvas of={HighlightPromoButtonStories.Default} />
+
+## Props
+
+<ArgTypes of={HighlightPromoButtonStories} />

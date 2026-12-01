@@ -56,6 +56,7 @@ const preview: Preview = {
             'JobsFilter',
             ['V2'],
             'EmptyJobSearch',
+            'EmptyState',
             'JobBulkAction',
             'JobModals',
           ],

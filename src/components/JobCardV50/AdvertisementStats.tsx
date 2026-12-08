@@ -3,6 +3,10 @@ import type { StyleProps } from '../../lib/types'
 import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { Link } from '../Link'
+import {
+  JobResponseRateBadge,
+  type JobResponseRateBadgeProps,
+} from '../JobResponseRateBadge'
 import { formatCount } from './lib/format'
 
 /** Prodloužit for an advertisement that ends soon, Znovuvystavit for an ended one. */
@@ -17,13 +21,16 @@ export interface AdvertisementStatsProps extends StyleProps {
   viewCount?: number
   onStatistics?: () => void
   onDetail?: () => void
-  /** Primary button right of Přehled. Omit for a running advertisement. */
+  /** Primary button right of the stats link. Omit for a running advertisement. */
   action?: AdvertisementStatsAction
   onAction?: () => void
+  /** Optional response-rate badge immediately to the right of the stats link. */
+  responseRate?: JobResponseRateBadgeProps
 }
 
 /**
- * Compact advertisement footer: aggregated views, a Přehled action and optionally Prodloužit / Znovuvystavit.
+ * Compact advertisement footer: aggregated views with a chevron, optional response-rate
+ * badge, and optionally Prodloužit / Znovuvystavit.
  */
 export function AdvertisementStats({
   viewCount,
@@ -31,9 +38,11 @@ export function AdvertisementStats({
   onDetail,
   action,
   onAction,
+  responseRate,
   className,
 }: AdvertisementStatsProps) {
   const formattedViews = viewCount === undefined ? undefined : formatCount(viewCount)
+  const hasViews = formattedViews !== undefined
 
   return (
     <div
@@ -43,36 +52,25 @@ export function AdvertisementStats({
         className,
       )}
     >
-      {formattedViews !== undefined ? (
-        <>
-          <Link
-            underlined="never"
-            variant="secondary"
-            aria-label={`${formattedViews} zhlédnutí`}
-            data-testid="job-card-advertisement-aggregate-views"
-            className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-normal"
-            onClick={onStatistics}
-          >
-            <Icon name="eye" size={20} strokeWidth={1.5} aria-hidden />
-            {formattedViews}
-          </Link>
-          <div
-            role="separator"
-            aria-hidden
-            className="tm-mx-0.5 tm-h-3 tm-self-center tm-border-0 tm-border-l tm-border-solid tm-border-secondary"
-          />
-        </>
-      ) : null}
       <Link
         underlined="never"
-        variant="secondary"
+        variant="primary"
+        aria-label={hasViews ? `${formattedViews} zhlédnutí` : 'Přehled'}
         data-testid="job-card-advertisement-detail-action"
         className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-normal"
-        onClick={onDetail}
+        onClick={onDetail ?? onStatistics}
       >
-        Přehled
+        {hasViews ? (
+          <span data-testid="job-card-advertisement-aggregate-views" className="tm-contents">
+            <Icon name="eye" size={20} strokeWidth={1.5} aria-hidden />
+            {formattedViews}
+          </span>
+        ) : null}
         <Icon name="chevron-right" className="tm-text-base tm-leading-none" aria-hidden />
       </Link>
+      {responseRate ? (
+        <JobResponseRateBadge {...responseRate} className="tm-shrink-0" />
+      ) : null}
       {action ? (
         <Button
           variant="primary"

@@ -22,7 +22,7 @@ export interface JobCardAdvertisementsProps extends StyleProps {
   onAdvertisementPreviewClick?: () => void
   onHighlightAdvertisement?: () => void
   onCreateAdvertisement?: () => void
-  /** Optional response-rate badge shown next to AdvertisementHeader. */
+  /** Optional response-rate badge shown to the right of AdvertisementStats. */
   responseRate?: JobResponseRateBadgeProps
 }
 
@@ -82,7 +82,6 @@ export function JobCardAdvertisements({
                 onAdvertisementPreviewClick={onAdvertisementPreviewClick}
                 onHighlightAdvertisement={onHighlightAdvertisement}
                 onCreateAdvertisement={onCreateAdvertisement}
-                responseRate={responseRate}
               />
             ))}
           </div>
@@ -93,6 +92,7 @@ export function JobCardAdvertisements({
               onAction={onExtendAndRepublish}
               onStatistics={onViewStatisticsClick}
               onDetail={onAdvertisementDetailClick}
+              responseRate={responseRate}
             />
           ) : null}
         </>

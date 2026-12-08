@@ -6,7 +6,7 @@ import * as JobCardV50Stories from './JobCardV50.stories'
 # Job Card V50
 
 Karta jednoho náboru ve výpisu (`JobCardV50`) — odvozená od V40. Nově zobrazuje
-`JobResponseRateBadge` v pravém rohu vedle `AdvertisementHeader`. Subkomponenty
+`JobResponseRateBadge` vpravo vedle `AdvertisementStats`. Subkomponenty
 jsou dokumentované v sekci **Subkomponenty** pod touto stránkou.
 
 ```tsx
@@ -34,7 +34,7 @@ import { JobCardV50 } from '@teamio/starter/components'
 | Hlavička | `JobCardHeader`, `JobAssignee`, `JobAdvertisementPreview` | Název, prezentační jednotka, pill „Archivní“, ikona Náhled, zapojení lidé. |
 | Pipeline | `JobPipeline` | Varianta Recruiter a varianta Hiring Manager (`isHiringManager`). |
 | Poznámka | `JobNote` | Jen když `note.text` není prázdný. Platí pro všechny stavy kromě Hiring Managera. |
-| Advertise sekce | `AdvertisementWidget` → `AdvertisementHeader` + `JobResponseRateBadge`, `PublicationItem`, `PublicationHoverCard`; `AdvertisementStats`; `AdvertisementEmptyState` | Pravý sloupec, 450 px od breakpointu `md`. Badge přes prop `responseRate`. |
+| Advertise sekce | `AdvertisementWidget` → `AdvertisementHeader`, `PublicationItem`, `PublicationHoverCard`; `AdvertisementStats` + `JobResponseRateBadge`; `AdvertisementEmptyState` | Pravý sloupec, 450 px od breakpointu `md`. Badge přes prop `responseRate` v patičce statistik. |
 
 Layout: levý sloupec (název, vlastníci, pipeline, poznámka) a pravý sloupec s inzerátem. Pod `md` se
 sloupce skládají pod sebe a menu přeskočí nahoru.
@@ -77,7 +77,7 @@ Prahy jsou konstanty v `lib/advertisementModel.ts`: `ENDING_SOON_DAYS = 7`, `REC
 - **Promo „Máte málo reakcí?“** (`showHighlightPromo`): kompaktní tlačítko vedle pipeline (`flex-row` od `md`).
   Klik otevře `HighlightPromoModal` (Jobs/JobModals). Zobrazuje se jen tam, kde je pipeline
   (ne u rozpracovaného náboru a ne v pohledu Hiring Managera).
-- **Response rate** (`responseRate`): volitelný badge vedle `AdvertisementHeader`. Bez prop se
+- **Response rate** (`responseRate`): volitelný badge vpravo vedle odkazu ve `AdvertisementStats`. Bez prop se
   nevykreslí; stavy `tooEarly` / `noComparison` badge defaultně schová (viz `JobResponseRateBadge`).
 
 ## Callbacky
@@ -88,7 +88,7 @@ Prahy jsou konstanty v `lib/advertisementModel.ts`: `ENDING_SOON_DAYS = 7`, `REC
 | `onEditAdvertisement`, `onExtendAndRepublish`, `onEndPublication`, `onHighlightAdvertisement`, `onTopAdvertisement` | Menu inzerátu, hover karta portálu, tlačítko ve statistikách. |
 | `onCandidatesClick(stat)` | Klik na položku pipeline (`unassessed`, `toAssess`, `inProgress`, `opalcovani`, `total`). |
 | `onExpandNote` | Klik na poznámku. |
-| `onViewStatisticsClick`, `onAdvertisementDetailClick` | Počet zhlédnutí a „Přehled“ ve statistikách. |
+| `onViewStatisticsClick`, `onAdvertisementDetailClick` | Kombinovaný odkaz zhlédnutí + chevron ve statistikách (`onDetail`, jinak `onStatistics`). |
 | `onAdvertisementPreviewClick` | Ikona Náhled, odkaz na inzerát v hover kartě, „Zobrazit náhled“ v prázdném stavu. |
 | `onHighlightPromoConfirm(choice)`, `onHighlightPromoLater` | Hlavní tlačítko (`top` / `highlight`) a „Později“ v promo dialogu; dialog se po obou zavře. |
 | `onEditAdvertisementText`, `onFillSalary`, `onCompareSalary` | „Upravit text“, „Doplnit mzdu“, „Porovnat“ v sekci „Nejdřív zkuste zdarma“. |

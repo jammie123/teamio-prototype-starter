@@ -1,14 +1,11 @@
 export const JOB_MODAL_COPY = {
-  chooseAds: {
-    title: 'Vyberte inzerát',
-    confirm: 'Pokračovat',
-  },
   unpublish: {
     title: 'Ukončit vystavení',
     confirm: 'Ukončit vystavení',
   },
   prolong: {
     title: 'Prodloužit a znovu vystavit',
+    description: 'Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.',
     confirm: 'Prodloužit',
     confirmExtend: 'Prodloužit',
     confirmRepublish: 'Znovuvystavit inzeráty',
@@ -32,11 +29,22 @@ export const JOB_MODAL_COPY = {
   },
   boost: {
     title: 'Zvýraznit inzerát',
-    confirm: 'Zvýraznit',
+    confirm: 'Přejít k objednávce',
+    card: {
+      title: 'JOBSTIP zvýraznění',
+      perex:
+        'Inzerát bude 3 dny umístěný vždy na prvních pozicích v relevantních výsledcích hledání na Jobs.cz. Inzerát může mít až o 500 % vyšší návštěvnost a až o 400 % více reakcí.',
+    },
   },
   top: {
     title: 'Topovat',
-    confirm: 'Topovat',
+    confirm: 'Objednat',
+    card: {
+      title: 'Jednorázové topování (aktualizace) inzerátu na Jobs.cz',
+      perex:
+        'Váš inzerát vyskočí na horní pozici v příslušných výsledcích hledání na Jobs.cz. Na horní pozici pak zůstane, dokud nepřibudou novější inzeráty. Můžete tak získat až o 120 % shlédnutí víc.',
+      price: '3 kredity',
+    },
   },
   highlightPromo: {
     title: 'Získejte víc reakcí',

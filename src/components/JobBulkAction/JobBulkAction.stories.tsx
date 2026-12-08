@@ -29,7 +29,7 @@ const demoJobs = [
 ] as const
 
 const meta = {
-  title: 'Jobs/JobBulkAction',
+  title: 'Jobs/JobBulkAction/V1',
   component: JobBulkAction,
   args: {
     selectedCount: 0,

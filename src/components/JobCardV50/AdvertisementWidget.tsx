@@ -1,10 +1,6 @@
 import { Fragment, useState } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
-import {
-  JobResponseRateBadge,
-  type JobResponseRateBadgeProps,
-} from '../JobResponseRateBadge'
 import { AdvertisementEmptyState } from './AdvertisementEmptyState'
 import { AdvertisementHeader } from './AdvertisementHeader'
 import { buildAdvertisementModel, type AdvertisementEndedBy } from './lib/advertisementModel'
@@ -28,8 +24,6 @@ export interface AdvertisementWidgetProps extends StyleProps {
   endedBy?: AdvertisementEndedBy
   /** Portals shown before the rest collapses into "+ N dalších" (click to expand, "Zobrazit méně" to collapse). */
   maxVisiblePublications?: number
-  /** Optional response-rate badge shown to the right of AdvertisementHeader. */
-  responseRate?: JobResponseRateBadgeProps
 }
 
 export const MAX_VISIBLE_PUBLICATIONS = 5
@@ -49,7 +43,6 @@ export function AdvertisementWidget({
   onCreateAdvertisement,
   endedBy,
   maxVisiblePublications = MAX_VISIBLE_PUBLICATIONS,
-  responseRate,
   className,
 }: AdvertisementWidgetProps) {
   const model = buildAdvertisementModel(advertisement, now, { endedBy })
@@ -93,12 +86,7 @@ export function AdvertisementWidget({
               {advertisement.title}
             </span>
           ) : null}
-          <div className="tm-flex tm-w-full tm-min-w-0 tm-items-start tm-justify-between tm-gap-2">
-            <AdvertisementHeader {...model.header} className="tm-min-w-0 tm-flex-1" />
-            {responseRate ? (
-              <JobResponseRateBadge {...responseRate} className="tm-shrink-0" />
-            ) : null}
-          </div>
+          <AdvertisementHeader {...model.header} />
           <div
             data-testid="job-card-advertisement-publications"
             className={cn(

@@ -62,7 +62,7 @@ export const JobBulkAction = forwardRef<HTMLDivElement, JobBulkActionProps>(func
         'tm-border-solid',
         'tm-border-secondary',
         'tm-bg-basic',
-        'tm-px-4',
+        'tm-px-6',
         'tm-py-4',
         'tm-shadow-md',
         className,

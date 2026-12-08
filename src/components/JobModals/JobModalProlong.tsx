@@ -11,6 +11,7 @@ export type JobModalProlongProps = Omit<
 
 export function JobModalProlong({
   title = JOB_MODAL_COPY.prolong.title,
+  description = JOB_MODAL_COPY.prolong.description,
   confirmLabel,
   ...rest
 }: JobModalProlongProps) {
@@ -18,6 +19,7 @@ export function JobModalProlong({
     <JobModalActionPlaces
       {...rest}
       title={title}
+      description={description}
       confirmLabel={confirmLabel}
       placesTableVariant="prolong"
     />

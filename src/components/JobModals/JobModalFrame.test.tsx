@@ -29,6 +29,29 @@ describe('JobModalFrame', () => {
     expect(within(dialog).getByRole('button', { name: 'Ukončit vystavení' })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Zrušit' })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Zavřít dialog' })).toBeInTheDocument()
+    expect(dialog).not.toHaveAccessibleDescription()
+  })
+
+  it('renders optional description under the title', async () => {
+    render(
+      <JobModalFrame
+        defaultOpen
+        title="Prodloužit a znovu vystavit"
+        description="Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit."
+        confirmLabel="Prodloužit"
+      >
+        Tělo
+      </JobModalFrame>,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).toHaveAccessibleName('Prodloužit a znovu vystavit')
+    expect(dialog).toHaveAccessibleDescription(
+      'Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.',
+    )
+    expect(
+      within(dialog).getByText('Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.'),
+    ).toHaveClass('tm-text-sm', 'tm-leading-normal', 'tm-text-secondary-default')
   })
 
   it('renders optional footerEnd on the right of the footer', async () => {

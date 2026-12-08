@@ -20,7 +20,6 @@ export {
   type JobModalActionPlacesProps,
   type JobModalPlacesTableVariant,
 } from './JobModalActionPlaces'
-export { JobModalChooseAds, type JobModalChooseAdsProps } from './JobModalChooseAds'
 export { JobModalUnpublish, type JobModalUnpublishProps } from './JobModalUnpublish'
 export { JobModalProlong, type JobModalProlongProps } from './JobModalProlong'
 export { JobModalPublish, type JobModalPublishProps } from './JobModalPublish'

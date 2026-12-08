@@ -1,4 +1,6 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog'
 import type { ReactNode } from 'react'
+import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
 import { Button } from '../Button'
 import {
@@ -7,7 +9,6 @@ import {
   ModalClose,
   ModalContent,
   ModalFooter,
-  ModalTitle,
   ModalTrigger,
   type ModalProps,
   type ModalSize,
@@ -21,6 +22,7 @@ export interface JobModalFrameProps extends StyleProps {
   defaultOpen?: ModalProps['defaultOpen']
   onOpenChange?: ModalProps['onOpenChange']
   title: string
+  description?: string
   children: ReactNode
   confirmLabel: string
   confirmDisabled?: boolean
@@ -29,6 +31,7 @@ export interface JobModalFrameProps extends StyleProps {
   trigger?: ReactNode
   size?: ModalSize
   footerEnd?: ReactNode
+  titleClassName?: string
 }
 
 export function JobModalFrame({
@@ -36,6 +39,7 @@ export function JobModalFrame({
   defaultOpen,
   onOpenChange,
   title,
+  description,
   children,
   confirmLabel,
   confirmDisabled = false,
@@ -44,13 +48,25 @@ export function JobModalFrame({
   trigger,
   size = 'default',
   footerEnd,
+  titleClassName,
   className,
 }: JobModalFrameProps) {
   return (
     <Modal open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger ? <ModalTrigger asChild>{trigger}</ModalTrigger> : null}
       <ModalContent size={size} className={className}>
-        <ModalTitle>{title}</ModalTitle>
+        <div className="tm-p-6 tm-pr-14">
+          <DialogPrimitive.Title
+            className={cn('tm-m-0 tm-font-inherit tm-font-semibold', titleClassName)}
+          >
+            {title}
+          </DialogPrimitive.Title>
+          {description ? (
+            <DialogPrimitive.Description className="tm-m-0 tm-mt-1 tm-text-sm tm-leading-normal tm-text-secondary-default">
+              {description}
+            </DialogPrimitive.Description>
+          ) : null}
+        </div>
         <ModalClose aria-label={JOB_MODAL_CLOSE_ARIA_LABEL} />
         <ModalBody className="tm-flex tm-min-h-0 tm-max-h-[calc(100vh-10rem)] tm-flex-col tm-gap-2 tm-overflow-y-auto tm-py-2">
           {children}

@@ -6,9 +6,9 @@ import * as AdvertisementWidgetStories from './AdvertisementWidget.stories'
 # AdvertisementWidget (Advertise sekce)
 
 Největší část karty: pravý sloupec s inzercí jednoho inzerátu. Skládá se z `AdvertisementHeader`
-(stav a datum) s volitelným `JobResponseRateBadge` vpravo (`responseRate`), výpisu portálů
-(`PublicationItem`, dokumentováno jako **PublicationList**) a – mimo widget,
-v `JobCardAdvertisements` – z `AdvertisementStats`.
+(stav a datum), výpisu portálů (`PublicationItem`, dokumentováno jako **PublicationList**)
+a – mimo widget, v `JobCardAdvertisements` – z `AdvertisementStats` s volitelným
+`JobResponseRateBadge` vpravo (`responseRate`).
 
 ```tsx
 import { AdvertisementWidget } from '@teamio/starter/components'
@@ -27,7 +27,7 @@ import { AdvertisementWidget } from '@teamio/starter/components'
 
 1. Z dat portálů spočítá model (`buildAdvertisementModel`): druh stavu, hlavičku, popisky dat portálů, součet zhlédnutí.
 2. Bez portálů vykreslí `AdvertisementEmptyState` („Zatím neinzerujete“).
-3. Jinak vykreslí řádek `AdvertisementHeader` + volitelný `JobResponseRateBadge` a seznam portálů.
+3. Jinak vykreslí `AdvertisementHeader` a seznam portálů.
 4. Portály jsou řazené: běžící nejdřív (nejdřív končící první), ukončené na konec.
 
 ## Druhy stavu (`data-kind`)

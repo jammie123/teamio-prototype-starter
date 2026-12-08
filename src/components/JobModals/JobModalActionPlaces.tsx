@@ -30,9 +30,11 @@ export type JobModalPlacesTableVariant = 'default' | 'unpublish' | 'prolong'
 const PLACE_COLUMN_CLASS = {
   select: 'tm-w-10',
   advertisement: 'tm-w-56',
-  name: 'tm-w-56',
+  /** Fits "Prace.cz a Práce za rohem" at 14px plus logo, gap and cell padding. */
+  name: 'tm-w-[14.5rem]',
   advertised: 'tm-w-48',
-  newPeriod: 'tm-w-52',
+  /** Fits "Od 22.12.2026 do 20.1.2027" at 14px plus cell padding. */
+  newPeriod: 'tm-w-[14rem]',
   cost: 'tm-w-40',
 } as const
 
@@ -41,6 +43,7 @@ export interface JobModalActionPlacesProps extends StyleProps {
   defaultOpen?: ModalProps['defaultOpen']
   onOpenChange?: ModalProps['onOpenChange']
   title: string
+  description?: string
   confirmLabel?: string
   cancelLabel?: string
   trigger?: ReactNode
@@ -170,7 +173,7 @@ function PlaceRow({
       <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.name)}>
         <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
           <JobPortalLogo type={logoType} title="" className="tm-size-5 tm-shrink-0" />
-          <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-leading-tight tm-text-primary-default">
+          <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
             {place.name}
           </span>
         </span>
@@ -182,7 +185,7 @@ function PlaceRow({
         >
           <span
             title={advertisementTitle}
-            className="tm-block tm-min-w-0 tm-truncate tm-text-sm tm-leading-tight tm-text-primary-default"
+            className="tm-block tm-min-w-0 tm-truncate tm-text-base tm-leading-normal tm-text-primary-default"
           >
             {advertisementTitle || JOB_MODAL_EMPTY_VALUE}
           </span>
@@ -192,13 +195,13 @@ function PlaceRow({
         className={cn(
           cellClass,
           PLACE_COLUMN_CLASS.advertised,
-          'tm-text-13 tm-whitespace-nowrap tm-text-secondary-default',
+          'tm-text-sm tm-leading-normal tm-whitespace-nowrap tm-text-secondary-default',
         )}
       >
         <span className="tm-flex tm-flex-col tm-gap-0.5">
           <span
             data-testid={showAdvertisedFrom ? 'job-modal-place-advertised-from' : undefined}
-            className="tm-tabular-nums tm-leading-tight"
+            className="tm-tabular-nums tm-leading-normal"
           >
             {showAdvertisedFrom
               ? formatAdvertisedFrom(place)
@@ -207,7 +210,10 @@ function PlaceRow({
           {showStatus ? (
             <span
               data-testid="job-modal-place-status"
-              className={cn('tm-leading-tight', placeStatusToneClass(runStatus))}
+              className={cn(
+                'tm-text-sm tm-font-medium tm-leading-normal',
+                placeStatusToneClass(runStatus),
+              )}
             >
               {placeStatusLabel(runStatus, place)}
             </span>
@@ -220,17 +226,17 @@ function PlaceRow({
           className={cn(cellClass, PLACE_COLUMN_CLASS.newPeriod)}
         >
           <span className="tm-flex tm-flex-col tm-gap-0.5">
-            <span className="tm-text-13 tm-font-medium tm-leading-tight tm-text-primary-default">
-              {newPeriod.title}
-            </span>
-            <span className="tm-text-13 tm-tabular-nums tm-leading-tight tm-text-secondary-default">
+            <span className="tm-text-sm tm-font-normal tm-tabular-nums tm-leading-normal tm-text-secondary-default">
               {newPeriod.range}
+            </span>
+            <span className="tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
+              {newPeriod.title}
             </span>
           </span>
         </TableCell>
       ) : null}
       {hideCostColumn ? null : (
-        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.cost, 'tm-text-13 tm-text-primary-default')}>
+        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.cost, 'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default')}>
           {cost || '–'}
         </TableCell>
       )}
@@ -281,7 +287,7 @@ function PlacesTable({
   const headerClass = 'tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0'
 
   return (
-    <Table data-testid="job-modal-places-table" className="tm-w-full tm-table-fixed tm-text-sm">
+    <Table data-testid="job-modal-places-table" className="tm-w-full tm-table-fixed tm-text-base">
       <colgroup>
         <col className={PLACE_COLUMN_CLASS.select} />
         <col className={PLACE_COLUMN_CLASS.name} />
@@ -363,6 +369,7 @@ export function JobModalActionPlaces({
   defaultOpen,
   onOpenChange,
   title,
+  description,
   confirmLabel,
   cancelLabel,
   trigger,
@@ -447,6 +454,7 @@ export function JobModalActionPlaces({
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
       title={title}
+      description={description}
       confirmLabel={resolvedConfirmLabel}
       cancelLabel={cancelLabel}
       trigger={trigger}

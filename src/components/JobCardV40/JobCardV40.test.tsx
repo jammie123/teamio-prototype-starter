@@ -217,8 +217,9 @@ describe('JobCardV40', () => {
     expect(toolbar.className).toContain('md:tm-contents')
     expect(main.className).toContain('tm-w-full')
     expect(menuWrap?.className).toContain('tm-size-8')
+    expect(menuWrap?.className).toContain('tm-relative')
     expect(menuWrap?.className).toContain('tm-self-start')
-    expect(menuWrap?.className).toContain('md:tm--top-1')
+    expect(menuWrap?.className).toContain('md:tm-top-[-3px]')
     expect(toolbar.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
@@ -611,17 +612,11 @@ describe('JobCardV40', () => {
     const checkbox = screen.getByRole('checkbox', { name: 'Vybrat nábor Řidič/ka sk. C ČB PO–PÁ' })
     const toolbar = screen.getByTestId('job-card-toolbar')
     const main = screen.getByTestId('job-card-main')
-    const menu = screen.getByTestId('job-card-actions-toggle')
 
     expect(checkbox).toHaveAttribute('data-testid', 'job-card-bulk-select')
     expect(checkbox).not.toBeChecked()
     expect(toolbar).toContainElement(checkbox)
-    expect(toolbar).toContainElement(menu)
-    expect(toolbar.firstElementChild?.className).toContain('tm-mr-auto')
-    expect(toolbar.firstElementChild?.className).toContain('md:tm-mr-0')
-    expect(
-      checkbox.compareDocumentPosition(menu) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy()
+    expect(screen.queryByTestId('job-card-actions-toggle')).not.toBeInTheDocument()
     expect(
       checkbox.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
@@ -636,15 +631,20 @@ describe('JobCardV40', () => {
     expect(screen.getByTestId('job-card-bulk-select')).toBeChecked()
   })
 
-  it('keeps JobMenu on the toolbar while bulk editing is on', () => {
+  it('replaces JobMenu with the bulk-select checkbox while bulk editing is on', () => {
     renderJobCard({ isBulkAction: true })
 
     const toolbar = screen.getByTestId('job-card-toolbar')
     const checkbox = screen.getByTestId('job-card-bulk-select')
-    const menu = screen.getByTestId('job-card-actions-toggle')
+    const checkboxWrap = toolbar.firstElementChild
 
     expect(toolbar).toContainElement(checkbox)
-    expect(toolbar).toContainElement(menu)
+    expect(screen.queryByTestId('job-card-actions-toggle')).not.toBeInTheDocument()
+    expect(checkboxWrap?.className).toContain('tm-items-start')
+    expect(checkboxWrap?.className).toContain('tm-justify-center')
+    expect(checkboxWrap?.className).toContain('tm-self-start')
+    expect(checkboxWrap?.className).not.toContain('tm-items-center')
+    expect(checkboxWrap?.className).not.toContain('md:tm--top-1')
   })
 
   describe('showHighlightPromo', () => {

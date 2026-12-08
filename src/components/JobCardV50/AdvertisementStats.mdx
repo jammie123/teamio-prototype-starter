@@ -5,7 +5,8 @@ import * as AdvertisementStatsStories from './AdvertisementStats.stories'
 
 # AdvertisementStats (včetně AdvertiseAction)
 
-Patička inzerce na dně pravého sloupce: souhrnná zhlédnutí, odkaz „Přehled“ a kontextové tlačítko podle stavu inzerce.
+Patička inzerce na dně pravého sloupce: souhrnná zhlédnutí s chevronem (modrý primary link),
+volitelný `JobResponseRateBadge` vpravo a kontextové tlačítko podle stavu inzerce.
 
 ```tsx
 import { AdvertisementStats } from '@teamio/starter/components'
@@ -16,6 +17,7 @@ import { AdvertisementStats } from '@teamio/starter/components'
   onAction={…}
   onStatistics={…}
   onDetail={…}
+  responseRate={{ status: 'expected' }}
 />
 ```
 
@@ -33,23 +35,27 @@ Obě akce volají `onAction` (v kartě `onExtendAndRepublish`).
 
 ## Ostatní prvky
 
-- **Zhlédnutí** (oko + číslo) se zobrazí, když je `viewCount` předán. Klik volá `onStatistics`. Za číslem je svislý oddělovač.
-- **Přehled** (šipka) volá `onDetail`; je zobrazen vždy.
+- **Zhlédnutí a chevron** tvoří jeden primary link (`tm-text-action-link-default`). Oko + číslo se zobrazí, když je `viewCount` předán; chevron je vždy. Bez `viewCount` zůstane jen chevron s `aria-label="Přehled"`. Klik volá `onDetail`, případně `onStatistics`.
+- **Response rate** (`responseRate`): badge hned vpravo od odkazu. Bez prop se nevykreslí.
 - Footer se nevykresluje pro `notPublished` (to řeší karta).
 
 ## Selektory
 
-`job-card-advertisement-stats`, `job-card-advertisement-aggregate-views`, `job-card-advertisement-detail-action`.
+`job-card-advertisement-stats`, `job-card-advertisement-aggregate-views`, `job-card-advertisement-detail-action`, `job-response-rate-badge`.
 
 ## Stavy
 
-### Zhlédnutí a Přehled
+### Zhlédnutí a chevron
 
 <Canvas of={AdvertisementStatsStories.WithViews} />
 
-### Jen Přehled
+### Jen chevron
 
 <Canvas of={AdvertisementStatsStories.WithoutViews} />
+
+### S response-rate badge
+
+<Canvas of={AdvertisementStatsStories.WithResponseRate} />
 
 ## Props
 

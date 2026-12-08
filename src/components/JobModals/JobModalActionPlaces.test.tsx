@@ -53,12 +53,14 @@ describe('JobModalActionPlaces', () => {
     const dialog = await screen.findByRole('dialog')
     expect(dialog).toHaveClass('tm-max-w-[900px]')
     expect(within(dialog).getByTestId('job-modal-places-table')).toHaveClass(
-      'tm-text-sm',
+      'tm-text-base',
       'tm-table-fixed',
     )
+    expect(within(dialog).getByText('Jobs.cz')).toHaveClass('tm-text-sm', 'tm-leading-normal')
+    expect(within(dialog).getByText('1 290 Kč')).toHaveClass('tm-text-sm', 'tm-font-normal')
     expect(within(dialog).getByRole('columnheader', { name: 'Název místa' })).toHaveClass(
       'tm-text-13',
-      'tm-w-56',
+      'tm-w-[14.5rem]',
     )
     expect(within(dialog).getByRole('columnheader', { name: 'Vystavení' })).toHaveClass('tm-w-48')
     expect(within(dialog).getByRole('columnheader', { name: 'Cena' })).toHaveClass('tm-w-40')
@@ -203,7 +205,9 @@ describe('JobModalActionPlaces', () => {
     expect(tables).toHaveLength(2)
     for (const table of tables) {
       expect(table).toHaveClass('tm-table-fixed')
-      expect(within(table).getByRole('columnheader', { name: 'Název místa' })).toHaveClass('tm-w-56')
+      expect(within(table).getByRole('columnheader', { name: 'Název místa' })).toHaveClass(
+        'tm-w-[14.5rem]',
+      )
       expect(within(table).getByRole('columnheader', { name: 'Vystavení' })).toHaveClass('tm-w-48')
       expect(within(table).getByRole('columnheader', { name: 'Cena' })).toHaveClass('tm-w-40')
     }
@@ -374,18 +378,34 @@ describe('JobModalActionPlaces', () => {
     expect(within(dialog).getByRole('columnheader', { name: 'Inzerováno' })).toHaveClass(
       '!tm-border-b-0',
     )
-    expect(within(dialog).getByRole('columnheader', { name: 'Nové období' })).toHaveClass('tm-w-52')
+    expect(within(dialog).getByRole('columnheader', { name: 'Nové období' })).toHaveClass(
+      'tm-w-[14rem]',
+    )
     expect(within(dialog).getByRole('columnheader', { name: 'Cena' })).toHaveClass('tm-w-40')
-    expect(within(dialog).getByText('1 290 Kč')).toBeInTheDocument()
+    expect(within(dialog).getByText('1 290 Kč')).toHaveClass('tm-text-sm', 'tm-font-normal')
     expect(within(dialog).getAllByTestId('job-modal-place-status').map((cell) => cell.textContent)).toEqual([
       'ukončeno',
       'brzy končí',
       'běží',
     ])
+    expect(within(dialog).getAllByTestId('job-modal-place-status')[0]).toHaveClass(
+      'tm-text-sm',
+      'tm-font-medium',
+    )
+    expect(within(dialog).getAllByTestId('job-modal-place-advertised-from')[0].closest('td')).toHaveClass(
+      'tm-text-sm',
+    )
+    expect(within(dialog).getAllByText('Na 30 dní')[0]).toHaveClass('tm-text-sm', 'tm-font-medium')
+    expect(within(dialog).getAllByText('Prodloužení o 30 dní.')[0]).toHaveClass(
+      'tm-text-sm',
+      'tm-font-medium',
+    )
     const lastRow = within(dialog).getAllByTestId('job-modal-place-row').at(-1)
     expect(lastRow?.querySelector('td')).toHaveClass('!tm-border-b-0')
     expect(within(dialog).getAllByText('Prodloužení o 30 dní.')).toHaveLength(2)
     expect(within(dialog).getAllByText('Na 30 dní')).toHaveLength(2)
+    const newPeriod = within(dialog).getAllByTestId('job-modal-place-new-period')[0]
+    expect(newPeriod.textContent).toMatch(/^od .*Na 30 dní$/)
     expect(within(dialog).getAllByTestId('job-modal-place-advertised-from').map((cell) => cell.textContent)).toEqual([
       formatPublicationRange('12. 7. 2026', endedEnd),
       formatPublicationRange('12. 7. 2026', endingSoonEnd),

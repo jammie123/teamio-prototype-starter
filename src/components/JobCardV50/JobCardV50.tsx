@@ -73,14 +73,14 @@ export interface JobCardV50Props
   onFillSalary?: () => void
   /** "Porovnat" in the promo dialog. */
   onCompareSalary?: () => void
-  /** Optional response-rate badge next to AdvertisementHeader in the ad column. */
+  /** Optional response-rate badge to the right of AdvertisementStats in the ad column. */
   responseRate?: JobResponseRateBadgeProps
 }
 
 /**
  * Listing card for one recruitment (V50): title, assignees, candidate pipeline,
  * optional note, and the advertisement column (portals, dates, stats; 450px from md up).
- * Adds JobResponseRateBadge beside AdvertisementHeader.
+ * Adds JobResponseRateBadge to the right of AdvertisementStats.
  *
  * Advertisement states: running (date only), ending soon, expired up to 7 days ago (highlighted),
  * expired more than 7 days ago (muted) and ended by the recruiter ("Ukončené vystavování", muted).

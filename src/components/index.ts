@@ -11,6 +11,7 @@ export { Breadcrumbs, type BreadcrumbsProps, type BreadcrumbItem } from './Bread
 export { Icon, type IconProps, type IconName, type KnownIconName } from './Icon'
 export { Divider, type DividerProps } from './Divider'
 export { Card, type CardProps } from './Card'
+export { CardCheckbox, type CardCheckboxProps } from './CardCheckbox'
 export { Alert, type AlertProps } from './Alert'
 export { Spinner, type SpinnerProps } from './Spinner'
 export { Skeleton, type SkeletonProps } from './Skeleton'
@@ -160,7 +161,6 @@ export {
   JobAdvertisementChoiceCard,
   JobModalFrame,
   JobModalActionPlaces,
-  JobModalChooseAds,
   JobModalUnpublish,
   JobModalProlong,
   JobModalPublish,
@@ -209,7 +209,6 @@ export {
   type JobModalFrameProps,
   type JobModalActionPlacesProps,
   type JobModalPlacesTableVariant,
-  type JobModalChooseAdsProps,
   type JobModalUnpublishProps,
   type JobModalProlongProps,
   type JobModalPublishProps,
@@ -307,10 +306,12 @@ export {
   type JobPageHeaderProps,
   type JobPageHeaderTab,
 } from './JobPageHeader'
+export { JobPageHeaderV2, type JobPageHeaderV2Props } from './JobPageHeaderV2'
 export {
   JobBulkAction,
   type JobBulkActionProps,
 } from './JobBulkAction'
+export { JobBulkActionV2, type JobBulkActionV2Props } from './JobBulkActionV2'
 export {
   EmptyJobSearch,
   EMPTY_JOB_SEARCH_COPY,

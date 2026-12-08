@@ -13,6 +13,7 @@ describe('components barrel', () => {
     expect(components.Icon).toBeTypeOf('object')
     expect(components.Divider).toBeTypeOf('object')
     expect(components.Card).toBeTypeOf('object')
+    expect(components.CardCheckbox).toBeTypeOf('object')
   })
 
   it('exports feedback and form components', () => {
@@ -120,7 +121,9 @@ describe('components barrel', () => {
     expect(components.IconButton).toBeTypeOf('object')
     expect(components.JobMenu).toBeTypeOf('function')
     expect(components.JobPageHeader).toBeTypeOf('object')
+    expect(components.JobPageHeaderV2).toBeTypeOf('object')
     expect(components.JobBulkAction).toBeTypeOf('object')
+    expect(components.JobBulkActionV2).toBeTypeOf('object')
     expect(components.EmptyJobSearch).toBeTypeOf('function')
     expect(components.EMPTY_JOB_SEARCH_COPY).toBeTypeOf('object')
     expect(components.EmptyState).toBeTypeOf('function')
@@ -131,7 +134,6 @@ describe('components barrel', () => {
     expect(components.JobAdvertisementChoiceCard).toBeTypeOf('function')
     expect(components.JobModalFrame).toBeTypeOf('function')
     expect(components.JobModalActionPlaces).toBeTypeOf('function')
-    expect(components.JobModalChooseAds).toBeTypeOf('function')
     expect(components.JobModalUnpublish).toBeTypeOf('function')
     expect(components.JobModalProlong).toBeTypeOf('function')
     expect(components.JobModalPublish).toBeTypeOf('function')

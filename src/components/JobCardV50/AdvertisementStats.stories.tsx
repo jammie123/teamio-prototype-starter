@@ -13,7 +13,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="tm-w-[300px] tm-bg-cover-light tm-p-4">
+      <div className="tm-w-[450px] tm-bg-cover-light tm-p-4">
         <Story />
       </div>
     ),
@@ -24,10 +24,26 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const WithViews: Story = {
-  name: 'Zhlédnutí a Přehled',
+  name: 'Zhlédnutí a chevron',
 }
 
 export const WithoutViews: Story = {
-  name: 'Jen Přehled',
+  name: 'Jen chevron',
   args: { viewCount: undefined },
+}
+
+export const WithResponseRate: Story = {
+  name: 'Se statistikami a badge',
+  args: {
+    responseRate: { status: 'expected' },
+  },
+}
+
+export const WithProlong: Story = {
+  name: 'Prodloužit a badge',
+  args: {
+    action: 'prolong',
+    onAction: fn(),
+    responseRate: { status: 'below' },
+  },
 }

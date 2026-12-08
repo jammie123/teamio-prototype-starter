@@ -59,6 +59,7 @@ const ICON_LABELS: Record<KnownIconName, string> = {
   'advertisement-doc': 'Dokument inzerátu',
   'advertisement-preview': 'Náhled inzerátu',
   'calendar-clock': 'Kalendář s časem',
+  'bulk-actions': 'Hromadné akce',
   'alert-triangle-outline': 'Varování (obrys)',
   clock: 'Čas',
   'view-off': 'Skrýt',

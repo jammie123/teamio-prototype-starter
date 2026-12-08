@@ -37,6 +37,9 @@ export const Default: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Prodloužit a znovu vystavit' }))
     const dialog = await within(document.body).findByRole('dialog')
     await expect(dialog).toHaveAccessibleName('Prodloužit a znovu vystavit')
+    await expect(dialog).toHaveAccessibleDescription(
+      'Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.',
+    )
   },
 }
 

@@ -38,6 +38,17 @@ describe('Icon', () => {
     expect(screen.getByRole('img', { name: 'Prodloužit' })).toBeInTheDocument()
   })
 
+  it('renders the custom bulk-actions stroke icon', () => {
+    render(<Icon name="bulk-actions" title="Hromadné akce" />)
+    const wrapper = screen.getByTestId('icon')
+    expect(wrapper).toHaveAttribute('data-icon-name', 'bulk-actions')
+    expect(wrapper).not.toHaveAttribute('data-icon-fallback')
+    const svg = wrapper.querySelector('svg')
+    expect(svg).toHaveClass('tm-stroke-current')
+    expect(svg).not.toHaveClass('tm-fill-current')
+    expect(screen.getByRole('img', { name: 'Hromadné akce' })).toBeInTheDocument()
+  })
+
   it('applies current-color stroke class on the Lucide SVG', () => {
     render(<Icon name="plus" />)
     const svg = screen.getByTestId('icon').querySelector('svg')

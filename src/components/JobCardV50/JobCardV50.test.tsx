@@ -312,7 +312,13 @@ describe('JobCardV50', () => {
     expect(stats.className).toContain('tm-pt-4')
     expect(stats.className).toContain('md:tm-mt-auto')
     expect(stats.className).not.toContain('tm-pt-2')
-    expect(stats).toHaveTextContent('Přehled')
+    expect(stats).not.toHaveTextContent('Přehled')
+    expect(within(stats).getByTestId('job-card-advertisement-detail-action')).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('job-card-advertisement-detail-action'))
+        .getAllByTestId('icon')
+        .some((icon) => icon.getAttribute('data-icon-name') === 'chevron-right'),
+    ).toBe(true)
     expect(
       advertisement.compareDocumentPosition(stats) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
@@ -564,17 +570,16 @@ describe('JobCardV50', () => {
     expect(screen.getByTestId('job-card-owner').className).not.toMatch(/(?:^|\s)(?:tm-)?border/)
   })
 
-  it('forwards statistics and detail clicks from AdvertisementStats', async () => {
+  it('forwards the combined stats link click to onAdvertisementDetailClick', async () => {
     const user = userEvent.setup()
     const onViewStatisticsClick = vi.fn()
     const onAdvertisementDetailClick = vi.fn()
     renderJobCard({ onViewStatisticsClick, onAdvertisementDetailClick })
 
-    await user.click(screen.getByTestId('job-card-advertisement-aggregate-views'))
     await user.click(screen.getByTestId('job-card-advertisement-detail-action'))
 
-    expect(onViewStatisticsClick).toHaveBeenCalledOnce()
     expect(onAdvertisementDetailClick).toHaveBeenCalledOnce()
+    expect(onViewStatisticsClick).not.toHaveBeenCalled()
   })
 
   it('forwards Inzerát and Zvýraznit from the portal hover card while running', async () => {
@@ -728,11 +733,19 @@ describe('JobCardV50', () => {
   })
 
   describe('response rate badge', () => {
-    it('renders JobResponseRateBadge next to AdvertisementHeader when responseRate is set', () => {
+    it('renders JobResponseRateBadge in AdvertisementStats, to the right of the stats link', () => {
       renderJobCard({ responseRate: { status: 'expected' } })
 
-      expect(screen.getByTestId('job-response-rate-badge')).toHaveAttribute('data-status', 'expected')
-      expect(screen.getByTestId('job-card-advertisement-heading')).toBeInTheDocument()
+      const stats = screen.getByTestId('job-card-advertisement-stats')
+      const badge = screen.getByTestId('job-response-rate-badge')
+      const detail = screen.getByTestId('job-card-advertisement-detail-action')
+
+      expect(badge).toHaveAttribute('data-status', 'expected')
+      expect(stats).toContainElement(badge)
+      expect(detail.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(screen.getByTestId('job-card-advertisement-heading').parentElement).not.toContainElement(
+        badge,
+      )
     })
 
     it('does not render the badge when responseRate is omitted', () => {

@@ -5,7 +5,7 @@ import { AdvertisementStats } from './AdvertisementStats'
 import { formatCount } from './lib/format'
 
 describe('AdvertisementStats', () => {
-  it('shows view count and a Přehled action on one row', () => {
+  it('shows view count and a chevron as one primary link', () => {
     render(<AdvertisementStats viewCount={2610} onStatistics={vi.fn()} onDetail={vi.fn()} />)
 
     const root = screen.getByTestId('job-card-advertisement-stats')
@@ -17,29 +17,56 @@ describe('AdvertisementStats', () => {
     expect(root.className).toContain('tm-mt-0')
     expect(root.className).toContain('tm-pt-4')
     expect(root.className).toContain('md:tm-mt-auto')
-    expect(views).toHaveTextContent(/2\s*610/)
-    expect(views).toHaveAccessibleName(`${formatCount(2610)} zhlédnutí`)
-    expect(within(views).getByTestId('icon')).toHaveAttribute('data-icon-name', 'eye')
-    expect(detail).toHaveTextContent('Přehled')
-    expect(detail).toHaveAccessibleName('Přehled')
-    expect(within(detail).getByTestId('icon')).toHaveAttribute('data-icon-name', 'chevron-right')
-    expect(views.className).toContain('tm-text-action-link-secondary-default')
-    expect(views.className).toContain('tm-font-normal')
-    expect(detail.className).toContain('tm-text-action-link-secondary-default')
+    expect(detail).toContainElement(views)
+    expect(detail).toHaveTextContent(/2\s*610/)
+    expect(detail).not.toHaveTextContent('Přehled')
+    expect(detail).toHaveAccessibleName(`${formatCount(2610)} zhlédnutí`)
+    expect(within(detail).getAllByTestId('icon').map((icon) => icon.getAttribute('data-icon-name'))).toEqual([
+      'eye',
+      'chevron-right',
+    ])
+    expect(detail.className).toContain('tm-text-action-link-default')
     expect(detail.className).toContain('tm-font-normal')
-    expect(screen.getByRole('separator', { hidden: true })).toBeInTheDocument()
-    expect(views.compareDocumentPosition(detail) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(detail.className).not.toContain('tm-text-action-link-secondary-default')
+    expect(screen.queryByRole('separator', { hidden: true })).not.toBeInTheDocument()
   })
 
-  it('hides views and the divider when viewCount is missing', () => {
+  it('shows a chevron-only Přehled link when viewCount is missing', () => {
     render(<AdvertisementStats onDetail={vi.fn()} />)
+
+    const detail = screen.getByTestId('job-card-advertisement-detail-action')
 
     expect(screen.queryByTestId('job-card-advertisement-aggregate-views')).not.toBeInTheDocument()
     expect(screen.queryByRole('separator', { hidden: true })).not.toBeInTheDocument()
-    expect(screen.getByTestId('job-card-advertisement-detail-action')).toBeInTheDocument()
+    expect(detail).not.toHaveTextContent('Přehled')
+    expect(detail).toHaveAccessibleName('Přehled')
+    expect(within(detail).getByTestId('icon')).toHaveAttribute('data-icon-name', 'chevron-right')
+    expect(detail.className).toContain('tm-text-action-link-default')
   })
 
-  it('shows a small Prodloužit button right of Přehled only when requested', async () => {
+  it('renders JobResponseRateBadge immediately to the right of the stats link', () => {
+    render(
+      <AdvertisementStats
+        viewCount={2610}
+        onDetail={vi.fn()}
+        responseRate={{ status: 'expected' }}
+      />,
+    )
+
+    const detail = screen.getByTestId('job-card-advertisement-detail-action')
+    const badge = screen.getByTestId('job-response-rate-badge')
+
+    expect(badge).toHaveAttribute('data-status', 'expected')
+    expect(detail.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('does not render the badge when responseRate is omitted', () => {
+    render(<AdvertisementStats viewCount={2610} onDetail={vi.fn()} />)
+
+    expect(screen.queryByTestId('job-response-rate-badge')).not.toBeInTheDocument()
+  })
+
+  it('shows a small Prodloužit button right of the stats link only when requested', async () => {
     const user = userEvent.setup()
     const onProlong = vi.fn()
     const { rerender } = render(<AdvertisementStats viewCount={2610} onDetail={vi.fn()} />)
@@ -59,11 +86,28 @@ describe('AdvertisementStats', () => {
     expect(prolong).toHaveTextContent('Prodloužit')
     expect(prolong).toHaveClass('!tm-min-h-7', '!tm-px-3')
     expect(prolong).toHaveClass('tm-ml-auto')
-    expect(screen.getByTestId('job-card-advertisement-detail-action')).not.toHaveClass('tm-ml-auto')
+    expect(detail).not.toHaveClass('tm-ml-auto')
     expect(detail.compareDocumentPosition(prolong) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     await user.click(prolong)
     expect(onProlong).toHaveBeenCalledOnce()
+  })
+
+  it('places Prodloužit after the response-rate badge', () => {
+    render(
+      <AdvertisementStats
+        viewCount={2610}
+        onDetail={vi.fn()}
+        responseRate={{ status: 'above' }}
+        action="prolong"
+        onAction={vi.fn()}
+      />,
+    )
+
+    const badge = screen.getByTestId('job-response-rate-badge')
+    const prolong = screen.getByTestId('job-card-disappearance-prolong')
+
+    expect(badge.compareDocumentPosition(prolong) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('shows a primary Znovuvystavit button on the right for an ended advertisement', async () => {
@@ -87,16 +131,25 @@ describe('AdvertisementStats', () => {
     expect(onRepublish).toHaveBeenCalledOnce()
   })
 
-  it('calls statistics and detail handlers', async () => {
+  it('calls onDetail when both handlers are provided', async () => {
     const user = userEvent.setup()
     const onStatistics = vi.fn()
     const onDetail = vi.fn()
     render(<AdvertisementStats viewCount={2610} onStatistics={onStatistics} onDetail={onDetail} />)
 
-    await user.click(screen.getByTestId('job-card-advertisement-aggregate-views'))
     await user.click(screen.getByTestId('job-card-advertisement-detail-action'))
 
-    expect(onStatistics).toHaveBeenCalledOnce()
     expect(onDetail).toHaveBeenCalledOnce()
+    expect(onStatistics).not.toHaveBeenCalled()
+  })
+
+  it('falls back to onStatistics when onDetail is omitted', async () => {
+    const user = userEvent.setup()
+    const onStatistics = vi.fn()
+    render(<AdvertisementStats viewCount={2610} onStatistics={onStatistics} />)
+
+    await user.click(screen.getByTestId('job-card-advertisement-aggregate-views'))
+
+    expect(onStatistics).toHaveBeenCalledOnce()
   })
 })

@@ -53,7 +53,7 @@ export interface JobCardV40Props
    * is hidden, and the note is not shown. Preview stays in the header capsule.
    */
   isHiringManager?: boolean
-  /** Shows a leading checkbox so the job can be included in bulk actions. */
+  /** Replaces JobMenu with a checkbox so the job can be included in bulk actions. */
   isBulkAction?: boolean
   isSelected?: boolean
   onBulkSelectChange?: (selected: boolean) => void
@@ -176,40 +176,39 @@ export const JobCardV40 = forwardRef<HTMLElement, JobCardV40Props>(function JobC
             )}
           >
             {isBulkAction ? (
-              <Checkbox
-                data-testid="job-card-bulk-select"
-                aria-label={`Vybrat nábor ${title}`}
-                checked={isSelected}
-                onChange={(event) => onBulkSelectChange?.(event.target.checked)}
+              <div className="tm-flex tm-size-8 tm-shrink-0 tm-items-start tm-justify-center tm-self-start">
+                <Checkbox
+                  data-testid="job-card-bulk-select"
+                  aria-label={`Vybrat nábor ${title}`}
+                  checked={isSelected}
+                  onChange={(event) => onBulkSelectChange?.(event.target.checked)}
+                />
+              </div>
+            ) : (
+              <div
                 className={cn(
-                  'tm-mr-auto tm-shrink-0 md:tm-mr-0',
-                  isDraft ? 'tm-self-center' : 'tm-self-start',
+                  'tm-relative tm-flex tm-size-8 tm-shrink-0 tm-items-center tm-justify-center',
+                  isDraft ? 'tm-self-center' : 'tm-self-start md:tm-top-[-3px]',
                 )}
-              />
-            ) : null}
-            <div
-              className={cn(
-                'tm-flex tm-size-8 tm-shrink-0 tm-items-center tm-justify-center',
-                isDraft ? 'tm-self-center' : 'tm-self-start md:tm--top-1',
-              )}
-            >
-              <JobMenu
-                advertisements={showAdMenuActions ? advertisementColumn.advertisements : []}
-                label="Akce nad náborem a inzerátem"
-                testId="job-card-actions-toggle"
-                onEditJob={onEditJob}
-                onDuplicateJob={onDuplicateJob}
-                onInviteColleagues={onInviteColleagues}
-                onTransferJob={onTransferJob}
-                onArchiveJob={onArchiveJob}
-                onAddNote={onAddNote}
-                onCreateAdvertisement={showAdMenuActions ? onCreateAdvertisement : undefined}
-                onExtendAndRepublish={showAdMenuActions ? onExtendAndRepublish : undefined}
-                onEndPublication={showAdMenuActions ? onEndPublication : undefined}
-                onHighlightAdvertisement={showAdMenuActions ? onHighlightAdvertisement : undefined}
-                onTopAdvertisement={showAdMenuActions ? onTopAdvertisement : undefined}
-              />
-            </div>
+              >
+                <JobMenu
+                  advertisements={showAdMenuActions ? advertisementColumn.advertisements : []}
+                  label="Akce nad náborem a inzerátem"
+                  testId="job-card-actions-toggle"
+                  onEditJob={onEditJob}
+                  onDuplicateJob={onDuplicateJob}
+                  onInviteColleagues={onInviteColleagues}
+                  onTransferJob={onTransferJob}
+                  onArchiveJob={onArchiveJob}
+                  onAddNote={onAddNote}
+                  onCreateAdvertisement={showAdMenuActions ? onCreateAdvertisement : undefined}
+                  onExtendAndRepublish={showAdMenuActions ? onExtendAndRepublish : undefined}
+                  onEndPublication={showAdMenuActions ? onEndPublication : undefined}
+                  onHighlightAdvertisement={showAdMenuActions ? onHighlightAdvertisement : undefined}
+                  onTopAdvertisement={showAdMenuActions ? onTopAdvertisement : undefined}
+                />
+              </div>
+            )}
           </div>
           <div
             data-testid="job-card-main"

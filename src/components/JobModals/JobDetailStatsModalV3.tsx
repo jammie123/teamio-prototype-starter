@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { cn } from '../../lib/cn'
 import { Alert } from '../Alert'
 import { Button } from '../Button'
@@ -121,6 +121,7 @@ export function JobDetailStatsModalV3({
   today,
   className,
 }: JobDetailStatsModalV3Props) {
+  const contentRef = useRef<HTMLDivElement>(null)
   const [internalPeriod, setInternalPeriod] =
     useState<JobDetailStatsPeriod>(defaultPeriod)
   const [hiddenSeries, setHiddenSeries] = useState<JobDetailStatsHiddenSeries>(
@@ -178,9 +179,10 @@ export function JobDetailStatsModalV3({
     >
       {trigger ? <ModalTrigger asChild>{trigger}</ModalTrigger> : null}
       <ModalContent
+        ref={contentRef}
         // The extra "Název inzerátu" column needs more room than the 900px `wide` modal.
         size={showAdColumn ? 'full' : 'wide'}
-        className={className}
+        className={cn('!tm-overflow-visible', className)}
         data-testid="job-detail-stats-modal"
       >
         <ModalTitle className="tm-pb-0 tm-text-2xl">
@@ -482,6 +484,8 @@ export function JobDetailStatsModalV3({
                                 showInconclusive={
                                   place.responseRate.showInconclusive
                                 }
+                                placement="top-end"
+                                portalContainerRef={contentRef}
                               />
                             ) : null}
                           </TableCell>

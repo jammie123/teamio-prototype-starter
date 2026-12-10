@@ -34,6 +34,7 @@ export interface DropdownProps
   autoClose?: boolean
   openOnHover?: boolean
   hoverDelay?: number
+  hoverCloseDelay?: number
   placement?: Placement
   strategy?: Strategy
   floatingOptions?: { hide?: Record<string, unknown> }
@@ -46,6 +47,7 @@ export function Dropdown({
   autoClose = true,
   openOnHover = false,
   hoverDelay = 150,
+  hoverCloseDelay = 120,
   placement: preferredPlacement = 'bottom-start',
   strategy: positionStrategy = 'absolute',
   floatingOptions,
@@ -80,8 +82,8 @@ export function Dropdown({
     whileElementsMounted: autoUpdate,
     middleware: [
       offset({ mainAxis: 8, alignmentAxis: -8 }),
-      shift({ crossAxis: true }),
       flip(),
+      shift({ crossAxis: true, padding: 8 }),
       floatingOptions?.hide ? hide({ ...floatingOptions.hide }) : null,
     ],
   })
@@ -100,7 +102,7 @@ export function Dropdown({
   const dismiss = useDismiss(floatingContext)
   const hover = useHover(floatingContext, {
     enabled: openOnHover,
-    delay: { open: hoverDelay },
+    delay: { open: hoverDelay, close: hoverCloseDelay },
     handleClose: safePolygon(),
   })
 

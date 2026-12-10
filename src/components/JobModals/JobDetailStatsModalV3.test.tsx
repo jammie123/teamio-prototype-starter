@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { JOB_DETAIL_STATS_COPY } from './jobDetailStatsCopy'
 import {
@@ -71,7 +72,7 @@ describe('JobDetailStatsModalV3', () => {
     ).toHaveLength(0)
   })
 
-  it('renders JobResponseRateBadgeV2 on every place row', () => {
+  it('renders JobResponseRateBadge on every place row', () => {
     renderModal()
     const placeRows = within(getTable()).getAllByTestId(
       'job-detail-stats-place-row',
@@ -213,5 +214,25 @@ describe('JobDetailStatsModalV3', () => {
         .getAllByTestId('job-detail-stats-place-status')
         .map((status) => status.textContent),
     ).toEqual(['běží', 'brzy končí', 'ukončeno'])
+  })
+
+  it('portals the response-rate popover into the modal content above overflow containers', async () => {
+    const user = userEvent.setup()
+    renderModal()
+
+    const modal = screen.getByTestId('job-detail-stats-modal')
+    expect(modal).toHaveClass('!tm-overflow-visible')
+
+    const firstToggle = within(getTable()).getAllByTestId(
+      'job-response-rate-badge-toggle',
+    )[0]
+    await user.hover(firstToggle)
+
+    const popover = await screen.findByTestId(
+      'job-response-rate-badge-dropdown',
+    )
+    expect(modal).toContainElement(popover)
+    expect(getTable()).not.toContainElement(popover)
+    expect(popover).toHaveClass('tm-z-[60]')
   })
 })

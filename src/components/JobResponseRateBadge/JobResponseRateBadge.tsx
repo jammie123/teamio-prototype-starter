@@ -1,3 +1,5 @@
+import type { Placement } from '@floating-ui/react'
+import type { RefObject } from 'react'
 import { cn } from '../../lib/cn'
 import { Dropdown, DropdownBody, DropdownToggle } from '../Dropdown'
 import { Tag, type TagColor } from '../Tag'
@@ -15,6 +17,10 @@ export interface JobResponseRateBadgeProps extends Partial<JobResponseRateData> 
    * states render nothing; the copy is kept so they can be switched back on.
    */
   showInconclusive?: boolean
+  /** Preferred popover placement. Defaults to `bottom-start`. */
+  placement?: Placement
+  /** Optional portal target (e.g. `ModalContent` ref) to escape `overflow` containers. */
+  portalContainerRef?: RefObject<HTMLElement | null>
   className?: string
 }
 
@@ -53,6 +59,8 @@ export function JobResponseRateBadge({
   typicalMax,
   minViews,
   showInconclusive = false,
+  placement = 'bottom-start',
+  portalContainerRef,
   className,
 }: JobResponseRateBadgeProps) {
   if (!showInconclusive && INCONCLUSIVE_STATUSES.includes(status)) {
@@ -72,8 +80,9 @@ export function JobResponseRateBadge({
     <Dropdown
       openOnHover
       hoverDelay={150}
+      hoverCloseDelay={120}
       autoClose={false}
-      placement="bottom-start"
+      placement={placement}
       strategy="fixed"
       className={cn('tm-group', 'tm-inline-flex', className)}
       data-testid="job-response-rate-badge"
@@ -90,11 +99,12 @@ export function JobResponseRateBadge({
       </DropdownToggle>
       <DropdownBody
         data-testid="job-response-rate-badge-dropdown"
+        portalContainerRef={portalContainerRef}
         overflow="visible"
         initialFocus={-1}
-        className="tm-rounded-[12px] tm-p-0"
+        className="tm-max-w-[min(360px,calc(100vw-32px))] tm-rounded-[12px] tm-p-0"
       >
-        <div className="tm-flex tm-w-[290px] tm-flex-col tm-px-4 tm-py-[14px] tm-text-13 tm-leading-tight">
+        <div className="tm-flex tm-w-[min(290px,calc(100vw-32px))] tm-flex-col tm-px-4 tm-py-[14px] tm-text-13 tm-leading-tight">
           <div
             data-testid="job-response-rate-badge-title"
             className="tm-mb-1 tm-font-semibold tm-text-primary-default"

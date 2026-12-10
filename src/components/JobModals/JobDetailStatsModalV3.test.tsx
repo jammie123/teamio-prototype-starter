@@ -79,7 +79,7 @@ describe('JobDetailStatsModalV3', () => {
     expect(placeRows).toHaveLength(3)
     placeRows.forEach((row) => {
       expect(
-        within(row).getByTestId('job-response-rate-badge-v2'),
+        within(row).getByTestId('job-response-rate-badge'),
       ).toBeInTheDocument()
     })
   })
@@ -89,7 +89,7 @@ describe('JobDetailStatsModalV3', () => {
     const total = within(getTable()).getByTestId('job-detail-stats-table-total')
     expect(total.querySelectorAll('td')).toHaveLength(7)
     expect(
-      within(total).queryByTestId('job-response-rate-badge-v2'),
+      within(total).queryByTestId('job-response-rate-badge'),
     ).not.toBeInTheDocument()
   })
 
@@ -106,7 +106,7 @@ describe('JobDetailStatsModalV3', () => {
       }),
     ).toBeInTheDocument()
     expect(
-      within(getTable()).queryAllByTestId('job-response-rate-badge-v2'),
+      within(getTable()).queryAllByTestId('job-response-rate-badge'),
     ).toHaveLength(0)
     expect(
       within(getTable()).getAllByTestId('job-detail-stats-place-response-rate'),

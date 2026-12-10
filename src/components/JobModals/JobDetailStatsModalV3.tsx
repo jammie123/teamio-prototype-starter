@@ -5,7 +5,7 @@ import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { formatCount } from '../JobShared/formatCount'
 import { JobPortalLogo, jobPortalLogoTypeFromChannel } from '../JobPortalLogo'
-import { JobResponseRateBadgeV2 } from '../JobResponseRateBadgeV2'
+import { JobResponseRateBadge } from '../JobResponseRateBadge'
 import { Link } from '../Link'
 import {
   Modal,
@@ -472,7 +472,7 @@ export function JobDetailStatsModalV3({
                             className={BODY_CELL_CLASS}
                           >
                             {place.responseRate ? (
-                              <JobResponseRateBadgeV2
+                              <JobResponseRateBadge
                                 status={place.responseRate.status}
                                 responses={place.reactions}
                                 views={place.views}

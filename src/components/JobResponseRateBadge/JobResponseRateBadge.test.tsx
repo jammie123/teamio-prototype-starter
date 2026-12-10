@@ -76,16 +76,12 @@ const cases: {
 ]
 
 describe('JobResponseRateBadge', () => {
-  it.each(cases)('renders the $status label and symbol', ({ status, label, symbol }) => {
+  it.each(cases)('renders the $status label without a trailing icon', ({ status, label }) => {
     render(<JobResponseRateBadge status={status} showInconclusive />)
 
     expect(screen.getByTestId('job-response-rate-badge')).toHaveAttribute('data-status', status)
     expect(screen.getByTestId('job-response-rate-badge-toggle')).toHaveTextContent(label)
-    if (symbol) {
-      expect(screen.getByTestId('job-response-rate-badge-symbol')).toHaveTextContent(symbol)
-    } else {
-      expect(screen.queryByTestId('job-response-rate-badge-symbol')).not.toBeInTheDocument()
-    }
+    expect(screen.queryByTestId('job-response-rate-badge-symbol')).not.toBeInTheDocument()
   })
 
   it('does not show the dropdown until hovered', () => {

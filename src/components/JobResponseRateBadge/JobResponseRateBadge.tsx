@@ -86,11 +86,6 @@ export function JobResponseRateBadge({
       >
         <Tag color={STATUS_COLOR[status]} isSubtle className="tm-cursor-default">
           <span>{copy.label}</span>
-          {copy.symbol ? (
-            <span aria-hidden="true" data-testid="job-response-rate-badge-symbol">
-              {copy.symbol}
-            </span>
-          ) : null}
         </Tag>
       </DropdownToggle>
       <DropdownBody

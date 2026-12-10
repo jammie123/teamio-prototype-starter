@@ -81,7 +81,7 @@ export const JobBulkAction = forwardRef<HTMLDivElement, JobBulkActionProps>(func
         <span
           role="status"
           data-testid="job-bulk-action-count"
-          className="tm-text-sm tm-text-primary-default"
+          className="tm-w-[130px] tm-text-sm tm-text-primary-default"
         >
           {selectedJobsLabel(selectedCount)}
         </span>

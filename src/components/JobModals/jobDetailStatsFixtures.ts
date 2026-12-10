@@ -1,3 +1,4 @@
+import type { JobResponseRateStatus } from '../JobResponseRateBadge/jobResponseRateCopy'
 import {
   filterSeriesByRange,
   parseDateOnly,
@@ -9,6 +10,20 @@ import {
   type JobDetailStatsTimeSeriesByPlace,
   type JobDetailStatsTimeSeriesPoint,
 } from './jobDetailStatsPeriod'
+
+const DEMO_RESPONSE_RATE_STATUSES: JobResponseRateStatus[] = ['above', 'expected', 'below']
+
+/** Attach cycling demo badge statuses without changing the base V2 fixture rows. */
+export function withJobDetailStatsResponseRates(
+  places: JobDetailStatsPublicationRow[],
+): JobDetailStatsPublicationRow[] {
+  return places.map((place, index) => ({
+    ...place,
+    responseRate: {
+      status: DEMO_RESPONSE_RATE_STATUSES[index % DEMO_RESPONSE_RATE_STATUSES.length],
+    },
+  }))
+}
 
 function seededValue(seed: number, min: number, max: number): number {
   const raw = Math.sin(seed * 12.9898) * 43758.5453

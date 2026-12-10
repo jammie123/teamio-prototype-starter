@@ -153,6 +153,17 @@ export {
   type JobCandidateStat as JobCardV50CandidateStat,
   type JobCardNote as JobCardV50Note,
 } from './JobCardV50'
+export {
+  JobCardV60,
+  AdvertisementWidget as JobCardV60AdvertisementWidget,
+  AdvertisementStats as JobCardV60AdvertisementStats,
+  type JobCardV60Props,
+  type AdvertisementWidgetProps as JobCardV60AdvertisementWidgetProps,
+  type AdvertisementStatsProps as JobCardV60AdvertisementStatsProps,
+  type JobCardCandidates as JobCardV60Candidates,
+  type JobCandidateStat as JobCardV60CandidateStat,
+  type JobCardNote as JobCardV60Note,
+} from './JobCardV60'
 export { JobAssigneePeople, type JobAssigneePeopleProps } from './JobAssigneePeople/JobAssigneePeople'
 export { IconButton, type IconButtonProps } from './IconButton'
 export { JobMenu, JOB_MENU_LABEL, type JobMenuProps } from './JobMenu'
@@ -173,6 +184,7 @@ export {
   JOB_PREVIEW_COPY,
   JobDetailStatsModal,
   JobDetailStatsModalV2,
+  JobDetailStatsModalV3,
   countJobDetailStatsAdvertisements,
   hasMultipleJobDetailStatsAdvertisements,
   resolveJobDetailStatsPlaceAction,
@@ -190,6 +202,7 @@ export {
   jobDetailStatsFixtureForPeriod,
   buildMultiAdvertisementPlaceRows,
   multiAdvertisementFixtureForPeriod,
+  withJobDetailStatsResponseRates,
   parseDateOnly,
   resolvePeriodRange,
   buildPlaceRowsFromTotals,
@@ -221,6 +234,8 @@ export {
   type JobDetailStatsModalProps,
   type JobDetailStatsModalStatus,
   type JobDetailStatsModalV2Props,
+  type JobDetailStatsModalV3Props,
+  type JobDetailStatsPlaceResponseRate,
   type JobDetailStatsPlaceAction,
   type JobDetailStatsChartProps,
   type JobDetailStatsHiddenSeries,

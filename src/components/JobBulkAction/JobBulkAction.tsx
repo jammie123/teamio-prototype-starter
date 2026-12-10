@@ -64,7 +64,7 @@ export const JobBulkAction = forwardRef<HTMLDivElement, JobBulkActionProps>(func
         'tm-bg-basic',
         'tm-px-6',
         'tm-py-4',
-        'tm-shadow-md',
+        'tm-shadow-sm',
         className,
       )}
       {...rest}
@@ -88,7 +88,7 @@ export const JobBulkAction = forwardRef<HTMLDivElement, JobBulkActionProps>(func
       </div>
       <div
         data-testid="job-bulk-action-actions"
-        className="tm-ml-auto tm-flex tm-flex-wrap tm-items-center tm-gap-3"
+        className="tm-flex tm-flex-wrap tm-items-center tm-gap-3"
       >
         <Button
           variant="secondary"
@@ -106,6 +106,8 @@ export const JobBulkAction = forwardRef<HTMLDivElement, JobBulkActionProps>(func
         >
           Předat nábor
         </Button>
+      </div>
+      <div className="tm-ml-auto">
         <IconButton
           variant="tertiary"
           icon="x"

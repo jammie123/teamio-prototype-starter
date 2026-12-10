@@ -41,6 +41,7 @@ export { JOB_PREVIEW_COPY } from './jobPreviewCopy'
 export { JobDetailStatsModal, type JobDetailStatsModalProps } from './JobDetailStatsModal'
 export type { JobDetailStatsModalStatus } from './JobDetailStatsModal'
 export { JobDetailStatsModalV2, type JobDetailStatsModalV2Props } from './JobDetailStatsModalV2'
+export { JobDetailStatsModalV3, type JobDetailStatsModalV3Props } from './JobDetailStatsModalV3'
 export {
   countJobDetailStatsAdvertisements,
   hasMultipleJobDetailStatsAdvertisements,
@@ -72,6 +73,7 @@ export {
   type JobDetailStatsDateRange,
   type JobDetailStatsTimeSeriesByPlace,
   type JobDetailStatsPeriod,
+  type JobDetailStatsPlaceResponseRate,
   type JobDetailStatsPublicationRow,
   type JobDetailStatsSummary,
   type JobDetailStatsTimeSeriesPoint,
@@ -82,6 +84,7 @@ export {
   buildPlaceRowsFromTotals,
   jobDetailStatsFixtureForPeriod,
   multiAdvertisementFixtureForPeriod,
+  withJobDetailStatsResponseRates,
   sampleJobDetailStatsJobTitle,
   sampleJobDetailStatsPublishedAt,
   sampleJobDetailStatsPublishedRecent,

@@ -1,0 +1,145 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks'
+import * as JobCardV60Stories from './JobCardV60.stories'
+
+<Meta of={JobCardV60Stories} />
+
+# Job Card
+
+Karta jednoho náboru ve výpisu (`JobCardV60`). Jde o jedinou aktuální variantu karty; subkomponenty
+jsou dokumentované v sekci **Subkomponenty** pod touto stránkou.
+
+```tsx
+import { JobCardV60 } from '@teamio/starter/components'
+
+<JobCardV60
+  title="Řidič/ka sk. C ČB PO–PÁ"
+  owner="Petra Nováková"
+  hiringManagers={['Lukáš Procházka']}
+  colleagues={[{ name: 'Eva Dvořáková', role: 'HR' }]}
+  status="published"
+  candidates={{ new: 5, unassessed: 14, inProgress: 6, opalcovani: 3, total: 52 }}
+  advertisements={[advertisement]}
+  note={{ author: 'Petra Nováková', text: '…', addedAt: '12. 9. 2026' }}
+  onEditJob={…}
+  onCandidatesClick={(stat) => …}
+/>
+```
+
+## Složení karty
+
+| Část | Subkomponenta | Poznámka |
+| --- | --- | --- |
+| Job menu | `JobMenu` | Akce nad náborem. Položky bez handleru se nevykreslí, akce inzerátu se řídí stavem inzerce (viz JobMenu). |
+| Hlavička | `JobCardHeader`, `JobAssignee`, `JobAdvertisementPreview` | Název, prezentační jednotka, pill „Archivní“, ikona Náhled, zapojení lidé. |
+| Pipeline | `JobPipeline` | Varianta Recruiter a varianta Hiring Manager (`isHiringManager`). |
+| Poznámka | `JobNote` | Jen když `note.text` není prázdný. Platí pro všechny stavy kromě Hiring Managera. |
+| Advertise sekce | `AdvertisementWidget` → `AdvertisementHeader`, `PublicationItem`, `PublicationHoverCard`; `AdvertisementStats`; `AdvertisementEmptyState` | Pravý sloupec, 450 px od breakpointu `md`. |
+
+Layout: levý sloupec (název, vlastníci, pipeline, poznámka) a pravý sloupec s inzerátem. Pod `md` se
+sloupce skládají pod sebe a menu přeskočí nahoru.
+
+## Stavy karty (`status`)
+
+| `status` | Vzhled |
+| --- | --- |
+| `published` | Aktivní nábor s inzercí (výchozí). |
+| `unpublished` | Inzerce ukončena ručně: „Ukončené vystavování“, ztlumená karta. |
+| `archived` | Pill „Archivní“, inzerce ukončená, bez akcí inzerátu v menu, bez tlačítka pro nový inzerát. |
+| `draft` | Kompaktní řádek: název, datum „Poslední změna“, bez pipeline, poznámky a inzerce. |
+
+## Stavy inzerce
+
+Stav se počítá v `buildAdvertisementModel` z dat portálů (`now` lze přepsat pro testy a stories).
+
+| Stav | Hlavička inzerce | Karta | Akce ve statistikách |
+| --- | --- | --- | --- |
+| Běží (jedno období, různá období, část portálů skončila) | jen datum, bez labelu | aktivní | žádná (při ukončeném portálu `Prodloužit`) |
+| Končí brzy (zbývá nejvýše 7 dní) | `Končí za N dní` + datum, zvýrazněno | aktivní | `Prodloužit` |
+| Expirováno do 7 dní | `Expirováno před N dny`, varování, zvýrazněné pozadí | aktivní | `Znovuvystavit` |
+| Expirováno více než 7 dní | `Expirováno` (šedá) | ztlumená | `Znovuvystavit` |
+| Ukončené vystavování (`unpublished`, `archived`) | `Ukončené vystavování` (šedá) | ztlumená | `Znovuvystavit` |
+| Bez inzerce | `AdvertisementEmptyState`: „Zatím neinzerujete“ | aktivní | – |
+
+Prahy jsou konstanty v `lib/advertisementModel.ts`: `ENDING_SOON_DAYS = 7`, `RECENTLY_ENDED_DAYS = 7`.
+
+> **Rozdíl proti zadání:** zadání mluví o „Expirovaný ≤ 10 dní“ a „> 10 dní“. Implementace dnes používá
+> hranici 7 dní (po ní je inzerát ztlumený). Dokumentace popisuje chování kódu.
+
+## Pohledy a režimy
+
+- **Hiring Manager** (`isHiringManager`): pipeline `K ohodnocení` / `Celkem`, bez pravého sloupce inzerce
+  a bez poznámky.
+- **Hromadné akce** (`isBulkAction`, `isSelected`, `onBulkSelectChange`): vlevo vedle Job menu se zobrazí checkbox.
+  Jen JobCardV60.
+- **Prezentační jednotka** (`department`): zobrazí se za názvem po tečce.
+- **Název inzerátu** (`showAdvertisementTitle`): nad stavem inzerce, když je více inzerátů.
+- **Promo „Máte málo reakcí?“** (`showHighlightPromo`): kompaktní tlačítko vedle pipeline (`flex-row` od `md`).
+  Klik otevře `HighlightPromoModal` (Jobs/JobModals). Zobrazuje se jen tam, kde je pipeline
+  (ne u rozpracovaného náboru a ne v pohledu Hiring Managera).
+
+## Callbacky
+
+| Prop | Kdy se volá |
+| --- | --- |
+| `onEditJob`, `onDuplicateJob`, `onAddNote`, `onInviteColleagues`, `onTransferJob`, `onArchiveJob` | Položky Job menu. |
+| `onEditAdvertisement`, `onExtendAndRepublish`, `onEndPublication`, `onHighlightAdvertisement`, `onTopAdvertisement` | Menu inzerátu, hover karta portálu, tlačítko ve statistikách. |
+| `onCandidatesClick(stat)` | Klik na položku pipeline (`unassessed`, `toAssess`, `inProgress`, `opalcovani`, `total`). |
+| `onExpandNote` | Klik na poznámku. |
+| `onViewStatisticsClick`, `onAdvertisementDetailClick` | Počet zhlédnutí a „Přehled“ ve statistikách. |
+| `onAdvertisementPreviewClick` | Ikona Náhled, odkaz na inzerát v hover kartě, „Zobrazit náhled“ v prázdném stavu. |
+| `onHighlightPromoConfirm(choice)`, `onHighlightPromoLater` | Hlavní tlačítko (`top` / `highlight`) a „Později“ v promo dialogu; dialog se po obou zavře. |
+| `onEditAdvertisementText`, `onFillSalary`, `onCompareSalary` | „Upravit text“, „Doplnit mzdu“, „Porovnat“ v sekci „Nejdřív zkuste zdarma“. |
+| `onCreateAdvertisement` | „Publikovat“ v prázdném stavu a „Vystavit inzerát“ v JobMenu (bez inzerce → job ad form / Inzeráty). |
+
+## Testovací selektory
+
+`job-card`, `job-card-title`, `job-card-pipeline`, `job-card-advertisements`, `job-card-actions-toggle`,
+`job-card-bulk-select`, `job-card-archived-pill`. Atribut `data-variant="v60"` označuje variantu.
+
+## Stavy
+
+<Canvas of={JobCardV60Stories.Running} />
+
+<Controls />
+
+### Přehled všech stavů inzerce
+
+<Canvas of={JobCardV60Stories.Overview} />
+
+### Další stavy karty
+
+Archivní karta:
+
+<Canvas of={JobCardV60Stories.Archived} />
+
+Rozpracovaný nábor:
+
+<Canvas of={JobCardV60Stories.Draft} />
+
+Hiring Manager:
+
+<Canvas of={JobCardV60Stories.HiringManager} />
+
+Hromadné akce:
+
+<Canvas of={JobCardV60Stories.BulkAction} />
+
+Nábor bez inzerátu:
+
+<Canvas of={JobCardV60Stories.NoAdvertisement} />
+
+Bez poznámky:
+
+<Canvas of={JobCardV60Stories.WithoutNote} />
+
+Prezentační jednotka:
+
+<Canvas of={JobCardV60Stories.PresentationUnit} />
+
+Tlačítko „Máte málo reakcí?“ (`showHighlightPromo`):
+
+<Canvas of={JobCardV60Stories.HighlightPromo} />
+
+## Props
+
+<ArgTypes of={JobCardV60Stories} />

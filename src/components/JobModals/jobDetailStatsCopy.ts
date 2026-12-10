@@ -21,6 +21,8 @@ export const JOB_DETAIL_STATS_COPY = {
     advertisement: 'Název inzerátu',
     advertised: 'Inzerováno',
     actions: 'Akce',
+    /** Visually hidden header of the V3 response-rate badge column. */
+    responseRateComparison: 'Míra odpovědí',
   },
   actions: {
     menuLabel: 'Akce inzerátu',

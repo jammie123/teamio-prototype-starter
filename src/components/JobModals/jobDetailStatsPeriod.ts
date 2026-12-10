@@ -1,4 +1,5 @@
 import type { JobPortalLogoType } from '../JobPortalLogo'
+import type { JobResponseRateStatus } from '../JobResponseRateBadge/jobResponseRateCopy'
 
 export type JobDetailStatsPeriod = 'sincePublication' | 'last6Months' | 'lastMonth'
 
@@ -33,6 +34,17 @@ export interface JobDetailStatsPublicationRow {
   advertisementId?: string
   /** Advertisement name shown in the "Název inzerátu" column of `JobDetailStatsModalV2`. */
   advertisementTitle?: string
+  /** Optional comparison badge data for `JobDetailStatsModalV3`. */
+  responseRate?: JobDetailStatsPlaceResponseRate
+}
+
+/** Caller-supplied comparison for `JobResponseRateBadgeV2` in `JobDetailStatsModalV3`. */
+export interface JobDetailStatsPlaceResponseRate {
+  status: JobResponseRateStatus
+  typicalMin?: number
+  typicalMax?: number
+  minViews?: number
+  showInconclusive?: boolean
 }
 
 export interface JobDetailStatsSummary {

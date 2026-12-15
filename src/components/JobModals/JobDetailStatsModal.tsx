@@ -238,114 +238,226 @@ export function JobDetailStatsModal({
               {showInitialLoading ? (
                 <Skeleton variant="light" width="100%" height={48} className="tm-block" />
               ) : summary && summary.places.length > 0 ? (
-                <Table
-                  aria-label={JOB_DETAIL_STATS_COPY.tableAriaLabel}
-                  className="tm-w-full tm-table-fixed tm-text-sm"
-                >
-                  <colgroup>
-                    <col className="tm-w-[24%]" />
-                    <col className="tm-w-[26%]" />
-                    <col className="tm-w-[14%]" />
-                    <col className="tm-w-[14%]" />
-                    <col className="tm-w-[22%]" />
-                  </colgroup>
-                  <TableHead>
-                    <TableRow>
-                      <TableHeader
-                        scope="col"
-                        className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0"
-                      >
-                        {JOB_DETAIL_STATS_COPY.columns.place}
-                      </TableHeader>
-                      <TableHeader
-                        scope="col"
-                        className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-whitespace-nowrap"
-                      >
-                        {JOB_DETAIL_STATS_COPY.columns.published}
-                      </TableHeader>
-                      <TableHeader
-                        scope="col"
-                        className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right"
-                      >
-                        {JOB_DETAIL_STATS_COPY.columns.views}
-                      </TableHeader>
-                      <TableHeader
-                        scope="col"
-                        className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right"
-                      >
-                        {JOB_DETAIL_STATS_COPY.columns.reactions}
-                      </TableHeader>
-                      <TableHeader
-                        scope="col"
-                        className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right tm-whitespace-nowrap"
-                      >
-                        {JOB_DETAIL_STATS_COPY.columns.reactionRate}
-                      </TableHeader>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {summary.places.map((place) => (
-                      <TableRow key={place.id}>
-                        <TableCell className="tm-px-2 tm-py-1.5">
-                          <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
-                            <JobPortalLogo
-                              type={
-                                place.logoType ?? jobPortalLogoTypeFromChannel(place.placeName)
-                              }
-                              title=""
-                              className="tm-size-5 tm-shrink-0"
-                            />
-                            <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-normal tm-leading-tight tm-text-primary-default">
-                              {place.placeName}
-                            </span>
-                            {place.url ? (
-                              <Link
-                                href={place.url}
-                                target="_blank"
-                                variant="secondary"
-                                underlined="never"
-                                aria-label={`${JOB_DETAIL_STATS_COPY.openPlace}: ${place.placeName}`}
-                                className="tm-shrink-0"
-                                data-testid="job-detail-stats-place-external-link"
-                              >
-                                <Icon name="external-link" className="tm-text-base" />
-                              </Link>
-                            ) : null}
-                          </span>
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-whitespace-nowrap tm-text-primary-default">
-                          {formatPlacePublishedRange(place, summary)}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatCount(place.views)}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatCount(place.reactions)}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatJobDetailStatsReactionRate(place.views, place.reactions)}
-                        </TableCell>
+                <>
+                  <Table
+                    aria-label={JOB_DETAIL_STATS_COPY.tableAriaLabel}
+                    className="tm-hidden md:tm-table tm-w-full tm-table-fixed tm-text-sm"
+                  >
+                    <colgroup>
+                      <col className="tm-w-[24%]" />
+                      <col className="tm-w-[26%]" />
+                      <col className="tm-w-[14%]" />
+                      <col className="tm-w-[14%]" />
+                      <col className="tm-w-[22%]" />
+                    </colgroup>
+                    <TableHead>
+                      <TableRow>
+                        <TableHeader
+                          scope="col"
+                          className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0"
+                        >
+                          {JOB_DETAIL_STATS_COPY.columns.place}
+                        </TableHeader>
+                        <TableHeader
+                          scope="col"
+                          className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-whitespace-nowrap"
+                        >
+                          {JOB_DETAIL_STATS_COPY.columns.published}
+                        </TableHeader>
+                        <TableHeader
+                          scope="col"
+                          className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right"
+                        >
+                          {JOB_DETAIL_STATS_COPY.columns.views}
+                        </TableHeader>
+                        <TableHeader
+                          scope="col"
+                          className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right"
+                        >
+                          {JOB_DETAIL_STATS_COPY.columns.reactions}
+                        </TableHeader>
+                        <TableHeader
+                          scope="col"
+                          className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0 tm-text-right tm-whitespace-nowrap"
+                        >
+                          {JOB_DETAIL_STATS_COPY.columns.reactionRate}
+                        </TableHeader>
                       </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {summary.places.map((place) => (
+                        <TableRow key={place.id}>
+                          <TableCell className="tm-px-2 tm-py-1.5">
+                            <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
+                              <JobPortalLogo
+                                type={
+                                  place.logoType ?? jobPortalLogoTypeFromChannel(place.placeName)
+                                }
+                                title=""
+                                className="tm-size-5 tm-shrink-0"
+                              />
+                              <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-normal tm-leading-tight tm-text-primary-default">
+                                {place.placeName}
+                              </span>
+                              {place.url ? (
+                                <Link
+                                  href={place.url}
+                                  target="_blank"
+                                  variant="secondary"
+                                  underlined="never"
+                                  aria-label={`${JOB_DETAIL_STATS_COPY.openPlace}: ${place.placeName}`}
+                                  className="tm-shrink-0"
+                                  data-testid="job-detail-stats-place-external-link"
+                                >
+                                  <Icon name="external-link" className="tm-text-base" />
+                                </Link>
+                              ) : null}
+                            </span>
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-whitespace-nowrap tm-text-primary-default">
+                            {formatPlacePublishedRange(place, summary)}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatCount(place.views)}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatCount(place.reactions)}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatJobDetailStatsReactionRate(place.views, place.reactions)}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                      {tableTotals ? (
+                        <TableRow data-testid="job-detail-stats-table-total">
+                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-sm tm-font-semibold tm-text-primary-default">
+                            {JOB_DETAIL_STATS_COPY.columns.total}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0" />
+                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatCount(tableTotals.views)}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatCount(tableTotals.reactions)}
+                          </TableCell>
+                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
+                            {formatJobDetailStatsReactionRate(
+                              tableTotals.views,
+                              tableTotals.reactions,
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ) : null}
+                    </TableBody>
+                  </Table>
+
+                  <div
+                    className="tm-flex tm-flex-col tm-gap-3 md:tm-hidden"
+                    data-testid="job-detail-stats-cards"
+                  >
+                    {summary.places.map((place) => (
+                      <article
+                        key={place.id}
+                        className="tm-flex tm-flex-col tm-gap-3 tm-rounded-lg tm-border tm-border-secondary tm-bg-basic tm-p-4"
+                        data-testid="job-detail-stats-card"
+                      >
+                        <div className="tm-flex tm-min-w-0 tm-items-center tm-gap-2">
+                          <JobPortalLogo
+                            type={
+                              place.logoType ?? jobPortalLogoTypeFromChannel(place.placeName)
+                            }
+                            title=""
+                            className="tm-size-6 tm-shrink-0"
+                          />
+                          <span className="tm-min-w-0 tm-truncate tm-text-base tm-font-medium tm-leading-tight tm-text-primary-default">
+                            {place.placeName}
+                          </span>
+                          {place.url ? (
+                            <Link
+                              href={place.url}
+                              target="_blank"
+                              variant="secondary"
+                              underlined="never"
+                              aria-label={`${JOB_DETAIL_STATS_COPY.openPlace}: ${place.placeName}`}
+                              className="tm-shrink-0"
+                              data-testid="job-detail-stats-card-external-link"
+                            >
+                              <Icon name="external-link" className="tm-text-base" />
+                            </Link>
+                          ) : null}
+                        </div>
+                        <div className="tm-text-13 tm-leading-normal tm-text-secondary-default">
+                          {formatPlacePublishedRange(place, summary)}
+                        </div>
+                        <div className="tm-grid tm-grid-cols-3 tm-gap-2">
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.views}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatCount(place.views)}
+                            </div>
+                          </div>
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactions}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatCount(place.reactions)}
+                            </div>
+                          </div>
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatJobDetailStatsReactionRate(place.views, place.reactions)}
+                            </div>
+                          </div>
+                        </div>
+                      </article>
                     ))}
                     {tableTotals ? (
-                      <TableRow data-testid="job-detail-stats-table-total">
-                        <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-sm tm-font-semibold tm-text-primary-default">
+                      <article
+                        className="tm-flex tm-flex-col tm-gap-3 tm-rounded-lg tm-border tm-border-secondary tm-bg-basic tm-p-4 tm-text-primary-default"
+                        data-testid="job-detail-stats-cards-total"
+                      >
+                        <div className="tm-text-base tm-font-semibold tm-leading-tight">
                           {JOB_DETAIL_STATS_COPY.columns.total}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0" />
-                        <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatCount(tableTotals.views)}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatCount(tableTotals.reactions)}
-                        </TableCell>
-                        <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                          {formatJobDetailStatsReactionRate(tableTotals.views, tableTotals.reactions)}
-                        </TableCell>
-                      </TableRow>
+                        </div>
+                        <div className="tm-grid tm-grid-cols-3 tm-gap-2">
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.views}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatCount(tableTotals.views)}
+                            </div>
+                          </div>
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactions}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatCount(tableTotals.reactions)}
+                            </div>
+                          </div>
+                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
+                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}
+                            </div>
+                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                              {formatJobDetailStatsReactionRate(
+                                tableTotals.views,
+                                tableTotals.reactions,
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </article>
                     ) : null}
-                  </TableBody>
-                </Table>
+                  </div>
+                </>
               ) : null}
               {isPeriodLoading && summary && summary.places.length > 0 && !showInitialLoading ? (
                 <div

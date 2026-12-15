@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { expect, fn, userEvent, within } from 'storybook/test'
-import { PublicationHoverCard } from './PublicationHoverCard'
+import { PublicationDetails, PublicationHoverCard } from './PublicationHoverCard'
 import { PublicationHighlights, PublicationItem } from './PublicationItem'
 import type { JobPublication, JobPublicationHighlight } from './types'
 
@@ -212,5 +212,69 @@ export const RunningPortalWithHighlightButton: Story = {
     const actions = within(dropdown).getByTestId('job-card-publication-actions')
     await expect(within(actions).getByRole('button', { name: 'Zvýraznit' })).toBeVisible()
     await expect(within(actions).queryByRole('button', { name: 'Prodloužit' })).toBeNull()
+  },
+}
+
+const praceZaRohemBase: Omit<JobPublication, 'reactionCount' | 'responseRate'> = {
+  id: 'pzr',
+  channel: 'Práce za rohem',
+  startDate: '30. 10. 2026',
+  endDate: '14. 3. 2027',
+  viewCount: 1044,
+}
+
+const responseRateExamples: { label: string; publication: JobPublication }[] = [
+  {
+    label: 'Nad průměrem',
+    publication: {
+      ...praceZaRohemBase,
+      reactionCount: 52,
+      responseRate: { status: 'above', typicalMin: 2.5, typicalMax: 4.6 },
+    },
+  },
+  {
+    label: 'V normě',
+    publication: {
+      ...praceZaRohemBase,
+      reactionCount: 35,
+      responseRate: { status: 'expected', typicalMin: 2.5, typicalMax: 4.6 },
+    },
+  },
+  {
+    label: 'Pod průměrem',
+    publication: {
+      ...praceZaRohemBase,
+      reactionCount: 17,
+      responseRate: { status: 'below', typicalMin: 2.5, typicalMax: 4.6 },
+    },
+  },
+]
+
+/** Hover karta se srovnáním míry reakce (Nad průměrem / V normě / Pod průměrem). */
+export const WithResponseRate: Story = {
+  name: 'S mírou reakce (3 stavy)',
+  render: () => (
+    <div className="tm-flex tm-flex-wrap tm-items-start tm-gap-6">
+      {responseRateExamples.map(({ label, publication }) => (
+        <div key={label} className="tm-flex tm-flex-col tm-gap-3">
+          <div className="tm-text-13 tm-font-semibold tm-uppercase tm-tracking-wide tm-text-secondary-default">
+            {label}
+          </div>
+          <div className="tm-w-popover tm-rounded-lg tm-border tm-border-solid tm-border-secondary tm-bg-white tm-p-4 tm-shadow-lg">
+            <PublicationDetails
+              publication={publication}
+              status="active"
+              onViewAdvertisement={onViewAdvertisement}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    await expect(canvas.getAllByTestId('job-card-publication-stats')).toHaveLength(3)
+    await expect(canvas.getAllByTestId('job-card-publication-response-rate')).toHaveLength(3)
+    await expect(canvas.getAllByTestId('job-response-rate-status-icon')).toHaveLength(3)
   },
 }

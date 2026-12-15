@@ -121,6 +121,58 @@ describe('PublicationDetails with highlights', () => {
   })
 })
 
+describe('PublicationDetails with responseRate', () => {
+  it('omits the response-rate section when responseRate is not provided', () => {
+    render(<PublicationDetails publication={publication} />)
+
+    expect(screen.queryByTestId('job-card-publication-response-rate')).not.toBeInTheDocument()
+    expect(screen.getByTestId('job-card-publication-conversion')).toHaveClass('tm-text-primary-default')
+  })
+
+  it('renders the response-rate comparison below stats and colors the conversion rate', () => {
+    render(
+      <PublicationDetails
+        publication={{
+          ...publication,
+          viewCount: 1044,
+          reactionCount: 52,
+          responseRate: { status: 'above', typicalMin: 2.5, typicalMax: 4.6 },
+        }}
+      />,
+    )
+
+    const stats = screen.getByTestId('job-card-publication-stats')
+    const responseRate = screen.getByTestId('job-card-publication-response-rate')
+    expect(stats.compareDocumentPosition(responseRate) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByTestId('job-card-publication-conversion')).toHaveClass(
+      'tm-text-emotion-success-emphasis',
+    )
+    expect(screen.getByTestId('job-response-rate-status-icon')).toHaveAttribute('data-status', 'above')
+    expect(screen.getByTestId('job-response-rate-details-title')).toHaveTextContent(
+      'Míra odpovědí je vyšší než obvykle',
+    )
+    expect(screen.getByTestId('job-response-rate-details-scale')).toBeInTheDocument()
+  })
+
+  it('uses warning emphasis for below-average response rate', () => {
+    render(
+      <PublicationDetails
+        publication={{
+          ...publication,
+          viewCount: 1044,
+          reactionCount: 17,
+          responseRate: { status: 'below', typicalMin: 2.5, typicalMax: 4.6 },
+        }}
+      />,
+    )
+
+    expect(screen.getByTestId('job-card-publication-conversion')).toHaveClass(
+      'tm-text-emotion-warning-emphasis',
+    )
+    expect(screen.getByTestId('job-response-rate-status-icon')).toHaveAttribute('data-status', 'below')
+  })
+})
+
 describe('PublicationHoverCard', () => {
   async function openCard(
     props: Partial<Parameters<typeof PublicationHoverCard>[0]> = {},

@@ -351,4 +351,73 @@ describe('JobDetailStatsModal', () => {
       sampleJobDetailStatsJobTitle,
     )
   })
+
+  it('renders responsive card layout for mobile/tablet alongside the desktop table', () => {
+    render(
+      <JobDetailStatsModal
+        jobId="job-1"
+        defaultOpen
+        status="ready"
+        series={readyFixture.series}
+        summary={{
+          periodStartDate: '2026-08-01',
+          periodEndDate: '2026-11-04',
+          places: [
+            {
+              id: 'jobs-cz',
+              placeName: 'Jobs.cz',
+              logoType: 'jobs-cz',
+              url: 'https://www.jobs.cz',
+              views: 765,
+              reactions: 10,
+              startDate: '2026-08-01',
+              endDate: '2026-11-04',
+            },
+            {
+              id: 'prace-cz',
+              placeName: 'Práce.cz',
+              logoType: 'prace-cz',
+              url: 'https://www.prace.cz',
+              views: 235,
+              reactions: 5,
+              startDate: '2026-08-15',
+              endDate: '2026-11-04',
+            },
+          ],
+        }}
+      />,
+    )
+
+    const table = screen.getByRole('table', { name: JOB_DETAIL_STATS_COPY.tableAriaLabel })
+    expect(table).toHaveClass('tm-hidden', 'md:tm-table')
+
+    const cardsContainer = screen.getByTestId('job-detail-stats-cards')
+    expect(cardsContainer).toHaveClass('md:tm-hidden')
+
+    const cards = within(cardsContainer).getAllByTestId('job-detail-stats-card')
+    expect(cards).toHaveLength(2)
+
+    expect(cards[0]).toHaveTextContent('Jobs.cz')
+    expect(cards[0]).toHaveTextContent('1. 8. 2026 – 4. 11. 2026')
+    expect(cards[0]).toHaveTextContent(formatCount(765))
+    expect(cards[0]).toHaveTextContent('10')
+    expect(cards[0]).toHaveTextContent('1,3 %')
+    const firstExternalLink = within(cards[0]).getByTestId('job-detail-stats-card-external-link')
+    expect(firstExternalLink).toHaveAttribute('href', 'https://www.jobs.cz')
+    expect(firstExternalLink).toHaveAttribute('target', '_blank')
+
+    expect(cards[1]).toHaveTextContent('Práce.cz')
+    expect(cards[1]).toHaveTextContent('15. 8. 2026 – 4. 11. 2026')
+    expect(cards[1]).toHaveTextContent(formatCount(235))
+    expect(cards[1]).toHaveTextContent('5')
+    expect(cards[1]).toHaveTextContent('2,1 %')
+
+    const totalCard = within(cardsContainer).getByTestId('job-detail-stats-cards-total')
+    expect(totalCard).toHaveClass('tm-bg-basic', 'tm-text-primary-default', 'tm-border', 'tm-border-secondary')
+    expect(totalCard).not.toHaveClass('tm-bg-inverted')
+    expect(totalCard).toHaveTextContent(JOB_DETAIL_STATS_COPY.columns.total)
+    expect(totalCard).toHaveTextContent('1 000')
+    expect(totalCard).toHaveTextContent('15')
+    expect(totalCard).toHaveTextContent('1,5 %')
+  })
 })

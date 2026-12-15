@@ -4,6 +4,7 @@ import { Button } from '../Button'
 import { Dropdown, DropdownBody, DropdownToggle } from '../Dropdown'
 import { Icon } from '../Icon'
 import { JobPortalLogo, jobPortalLogoTypeFromChannel } from '../JobPortalLogo'
+import { JobResponseRateDetails, type JobResponseRateStatus } from '../JobResponseRateBadge'
 import { Link } from '../Link'
 import { formatConversionRate, formatCount } from './lib/format'
 import { formatPublicationRange } from './lib/dates'
@@ -15,16 +16,26 @@ const STATS: { key: 'viewCount' | 'reactionCount'; label: string }[] = [
   { key: 'reactionCount', label: 'Reakce' },
 ]
 
+const RESPONSE_RATE_VALUE_CLASS: Partial<Record<JobResponseRateStatus, string>> = {
+  above: 'tm-text-emotion-success-emphasis',
+  below: 'tm-text-emotion-warning-emphasis',
+}
+
 export function PlacementStats({
   viewCount,
   reactionCount,
+  responseRateStatus,
   testId,
 }: {
   viewCount?: number
   reactionCount?: number
+  responseRateStatus?: JobResponseRateStatus
   testId: string
 }) {
   const conversion = formatConversionRate(reactionCount, viewCount)
+  const conversionClass =
+    (responseRateStatus && RESPONSE_RATE_VALUE_CLASS[responseRateStatus]) ||
+    'tm-text-primary-default'
 
   return (
     <dl data-testid={testId} className="tm-m-0 tm-grid tm-grid-cols-3 tm-gap-2">
@@ -42,7 +53,13 @@ export function PlacementStats({
       })}
       <div className="tm-flex tm-min-w-0 tm-flex-col tm-gap-1">
         <dt className="tm-text-xs tm-leading-tight tm-text-secondary-default">Míra reakce</dt>
-        <dd className="tm-m-0 tm-text-sm tm-font-medium tm-leading-none tm-tabular-nums tm-text-primary-default">
+        <dd
+          data-testid="job-card-publication-conversion"
+          className={cn(
+            'tm-m-0 tm-text-sm tm-font-medium tm-leading-none tm-tabular-nums',
+            conversionClass,
+          )}
+        >
           {conversion ?? '–'}
         </dd>
       </div>
@@ -197,9 +214,29 @@ export function PublicationDetails({
         <PlacementStats
           viewCount={publication.viewCount}
           reactionCount={publication.reactionCount}
+          responseRateStatus={publication.responseRate?.status}
           testId="job-card-publication-stats"
         />
       </div>
+      {publication.responseRate &&
+      (publication.responseRate.showInconclusive ||
+        (publication.responseRate.status !== 'tooEarly' &&
+          publication.responseRate.status !== 'noComparison')) ? (
+        <div
+          data-testid="job-card-publication-response-rate"
+          className="tm-mt-4 tm-border-t tm-border-solid tm-border-secondary tm-pt-4"
+        >
+          <JobResponseRateDetails
+            status={publication.responseRate.status}
+            views={publication.viewCount}
+            responses={publication.reactionCount}
+            typicalMin={publication.responseRate.typicalMin}
+            typicalMax={publication.responseRate.typicalMax}
+            minViews={publication.responseRate.minViews}
+            showInconclusive={publication.responseRate.showInconclusive}
+          />
+        </div>
+      ) : null}
     </div>
   )
 }

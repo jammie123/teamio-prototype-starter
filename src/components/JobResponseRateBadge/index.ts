@@ -1,4 +1,10 @@
-export { JobResponseRateBadge, type JobResponseRateBadgeProps } from './JobResponseRateBadge'
+export {
+  JobResponseRateBadge,
+  JobResponseRateDetails,
+  JobResponseRateStatusIcon,
+  type JobResponseRateBadgeProps,
+  type JobResponseRateDetailsProps,
+} from './JobResponseRateBadge'
 export {
   JOB_RESPONSE_RATE_DEFAULTS,
   getBandMarkerPosition,

@@ -4,15 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { HighlightPromoModal } from './HighlightPromoModal'
 
 describe('HighlightPromoModal', () => {
-  it('renders title, description, both choices and the free tips', () => {
+  it('renders title, both choices and the free tips', () => {
     render(<HighlightPromoModal defaultOpen />)
 
     expect(screen.getByRole('dialog', { name: 'Získejte víc reakcí' })).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Podle našich dat může zvýrazněný inzerát získat až o 500 % vyšší návštěvnost a až o 400 % více odpovědí.',
-      ),
-    ).toBeInTheDocument()
+    expect(screen.queryByText(/Podle našich dat může zvýrazněný inzerát/)).not.toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Topovat inzerát/ })).not.toBeChecked()
     expect(screen.getByRole('radio', { name: /Zvýraznit inzerát/ })).toBeChecked()
     expect(screen.getByText('Nejdřív zkuste zdarma')).toBeInTheDocument()

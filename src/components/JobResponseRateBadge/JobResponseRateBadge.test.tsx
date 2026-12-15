@@ -105,11 +105,16 @@ describe('JobResponseRateBadge', () => {
       expect(screen.getByText(metric.caption)).toBeInTheDocument()
 
       if (hasScale) {
+        expect(screen.getByTestId('job-response-rate-status-icon')).toHaveAttribute(
+          'data-status',
+          status,
+        )
         expect(screen.getByTestId('job-response-rate-badge-scale')).toBeInTheDocument()
         expect(screen.getByText('2,5 %')).toBeInTheDocument()
         expect(screen.getByText('4,6 %')).toBeInTheDocument()
         expect(screen.getByText('Typická míra odpovědí u podobných inzerátů je 2–5 %.')).toBeInTheDocument()
       } else {
+        expect(screen.queryByTestId('job-response-rate-status-icon')).not.toBeInTheDocument()
         expect(screen.queryByTestId('job-response-rate-badge-scale')).not.toBeInTheDocument()
       }
 

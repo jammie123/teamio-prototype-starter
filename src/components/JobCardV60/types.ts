@@ -1,3 +1,4 @@
+import type { JobResponseRateStatus } from '../JobResponseRateBadge'
 import type { OptionColor } from '../OptionList'
 
 export type JobStatus = 'active' | 'published' | 'unpublished' | 'draft' | 'archived'
@@ -37,6 +38,19 @@ export interface JobPublicationHighlight {
   reactionCount?: number
 }
 
+/** Optional response-rate comparison attached to a publication (shown in its hover card). */
+export interface JobPublicationResponseRate {
+  status: JobResponseRateStatus
+  /** Lower bound of the usual response rate (in %) of similar ads. */
+  typicalMin?: number
+  /** Upper bound of the usual response rate (in %) of similar ads. */
+  typicalMax?: number
+  /** Views needed before the ad can be evaluated. */
+  minViews?: number
+  /** Show inconclusive states (`tooEarly`, `noComparison`) in the hover card. */
+  showInconclusive?: boolean
+}
+
 /** One job portal the advertisement is published on. Dates are pre-formatted `D. M.` or `D. M. YYYY`. */
 export interface JobPublication {
   id: string
@@ -47,6 +61,7 @@ export interface JobPublication {
   viewCount?: number
   reactionCount?: number
   highlights?: JobPublicationHighlight[]
+  responseRate?: JobPublicationResponseRate
 }
 
 export interface JobAdvertisement {

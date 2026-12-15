@@ -51,6 +51,207 @@ const STATUS_MARKER_CLASS: Record<JobResponseRateStatus, string> = {
   noComparison: 'tm-bg-text-primary-default',
 }
 
+const STATUS_ICON_CLASS: Record<'above' | 'expected' | 'below', string> = {
+  above: 'tm-bg-emotion-success-subtle tm-text-emotion-success-emphasis',
+  expected: 'tm-bg-cover-dark tm-text-primary-default',
+  below: 'tm-bg-emotion-warning-subtle tm-text-emotion-warning-emphasis',
+}
+
+export function JobResponseRateStatusIcon({ status }: { status: JobResponseRateStatus }) {
+  if (status !== 'above' && status !== 'expected' && status !== 'below') {
+    return null
+  }
+
+  return (
+    <span
+      data-testid="job-response-rate-status-icon"
+      data-status={status}
+      aria-hidden="true"
+      className={cn(
+        'tm-flex',
+        'tm-size-[22px]',
+        'tm-shrink-0',
+        'tm-items-center',
+        'tm-justify-center',
+        'tm-rounded-full',
+        STATUS_ICON_CLASS[status],
+      )}
+    >
+      {status === 'above' ? (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 19V5" />
+          <path d="M5 12l7-7 7 7" />
+        </svg>
+      ) : status === 'expected' ? (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 9h14" />
+          <path d="M5 15h14" />
+        </svg>
+      ) : (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14" />
+          <path d="M19 12l-7 7-7-7" />
+        </svg>
+      )}
+    </span>
+  )
+}
+
+export interface JobResponseRateDetailsProps extends Partial<JobResponseRateData> {
+  status: JobResponseRateStatus
+  showInconclusive?: boolean
+  className?: string
+}
+
+/**
+ * Dropdown-only response-rate comparison block (status icon, title, scale, and footnote),
+ * reusable inside `PublicationHoverCard` without repeating the metric header.
+ */
+export function JobResponseRateDetails({
+  status,
+  responses,
+  views,
+  typicalMin,
+  typicalMax,
+  minViews,
+  showInconclusive = false,
+  className,
+}: JobResponseRateDetailsProps) {
+  if (!showInconclusive && INCONCLUSIVE_STATUSES.includes(status)) {
+    return null
+  }
+
+  const defaults = JOB_RESPONSE_RATE_DEFAULTS[status]
+  const copy = getJobResponseRateCopy(status, {
+    responses: responses ?? defaults.responses,
+    views: views ?? defaults.views,
+    typicalMin: typicalMin ?? defaults.typicalMin,
+    typicalMax: typicalMax ?? defaults.typicalMax,
+    minViews: minViews ?? defaults.minViews,
+  })
+
+  const markerClass =
+    status === 'expected' ? 'tm-bg-text-primary-default' : STATUS_MARKER_CLASS[status]
+
+  return (
+    <div
+      data-testid="job-response-rate-details"
+      data-status={status}
+      className={cn('tm-flex tm-flex-col tm-gap-3 tm-text-13 tm-leading-tight', className)}
+    >
+      <div className="tm-flex tm-items-center tm-gap-2">
+        <JobResponseRateStatusIcon status={status} />
+        <div
+          data-testid="job-response-rate-details-title"
+          className="tm-text-sm tm-font-semibold tm-leading-snug tm-text-primary-default"
+        >
+          {copy.title}
+        </div>
+      </div>
+      {copy.scale ? (
+        <div data-testid="job-response-rate-details-scale">
+          <div
+            role="img"
+            aria-label={copy.scale.description}
+            className="tm-relative tm-mb-[6px] tm-mt-2 tm-h-[6px] tm-rounded-[3px] tm-bg-cover-dark"
+          >
+            <div
+              data-testid="job-response-rate-details-scale-band"
+              className="tm-absolute tm-inset-y-0 tm-rounded-[3px] tm-bg-text-light-default"
+              style={{
+                left: `${copy.scale.bandStart}%`,
+                width: `${copy.scale.bandEnd - copy.scale.bandStart}%`,
+              }}
+            />
+            <div
+              data-testid="job-response-rate-details-scale-marker"
+              className={cn(
+                'tm-absolute',
+                'tm-top-[-5px]',
+                'tm-h-[16px]',
+                'tm-w-[4px]',
+                '-tm-ml-[2px]',
+                'tm-rounded-[2px]',
+                markerClass,
+              )}
+              style={{ left: `${copy.scale.marker}%` }}
+            />
+          </div>
+          <div
+            aria-hidden="true"
+            className="tm-relative tm-h-[16px] tm-text-[11px] tm-text-secondary-default"
+          >
+            <span
+              className="tm-absolute -tm-translate-x-1/2 tm-whitespace-nowrap"
+              style={{ left: `${copy.scale.bandStart}%` }}
+            >
+              {copy.scale.bandStartLabel}
+            </span>
+            <span
+              className="tm-absolute -tm-translate-x-1/2 tm-whitespace-nowrap"
+              style={{ left: `${copy.scale.bandEnd}%` }}
+            >
+              {copy.scale.bandEndLabel}
+            </span>
+          </div>
+        </div>
+      ) : null}
+      <div className="tm-flex tm-flex-col tm-gap-1">
+        {copy.scale ? (
+          <div className="tm-text-13 tm-leading-snug tm-text-primary-default">
+            {copy.scale.caption}
+          </div>
+        ) : null}
+        {copy.lines.map((line) => (
+          <p key={line} className="tm-m-0 tm-text-13 tm-leading-snug tm-text-secondary-default">
+            {line}
+          </p>
+        ))}
+        {copy.source ? (
+          <div
+            data-testid="job-response-rate-details-source"
+            className="tm-text-xs tm-leading-snug tm-text-secondary-default"
+          >
+            {copy.source}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
+JobResponseRateDetails.displayName = 'JobResponseRateDetails'
+
 export function JobResponseRateBadge({
   status,
   responses,
@@ -105,11 +306,14 @@ export function JobResponseRateBadge({
         className="tm-max-w-[min(360px,calc(100vw-32px))] tm-rounded-[12px] tm-p-0"
       >
         <div className="tm-flex tm-w-[min(290px,calc(100vw-32px))] tm-flex-col tm-px-4 tm-py-[14px] tm-text-13 tm-leading-tight">
-          <div
-            data-testid="job-response-rate-badge-title"
-            className="tm-mb-1 tm-font-semibold tm-text-primary-default"
-          >
-            {copy.title}
+          <div className="tm-mb-2 tm-flex tm-items-center tm-gap-2">
+            <JobResponseRateStatusIcon status={status} />
+            <div
+              data-testid="job-response-rate-badge-title"
+              className="tm-font-semibold tm-text-primary-default"
+            >
+              {copy.title}
+            </div>
           </div>
           {copy.metric ? (
             <div

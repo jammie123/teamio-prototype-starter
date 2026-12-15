@@ -64,10 +64,11 @@ function ChoiceCard({
         'tm-rounded',
         'tm-border',
         'tm-border-solid',
-        'tm-bg-basic',
         'tm-p-3',
         'tm-transition-colors',
-        checked ? 'tm-border-action-selected-default' : 'tm-border-primary hover:tm-bg-interactive-hover',
+        checked
+          ? 'tm-border-action-selected-default tm-bg-interactive-active'
+          : 'tm-border-primary tm-bg-basic hover:tm-bg-interactive-hover',
       )}
     >
       <span className="tm-flex tm-min-w-0 tm-flex-1 tm-flex-col tm-gap-0.5">
@@ -171,7 +172,11 @@ export function HighlightPromoModal({
   return (
     <Modal open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger ? <ModalTrigger asChild>{trigger}</ModalTrigger> : null}
-      <ModalContent data-testid="highlight-promo-modal" className={className}>
+      <ModalContent
+        data-testid="highlight-promo-modal"
+        className={className}
+        aria-describedby={undefined}
+      >
         <div className="tm-flex tm-items-center tm-gap-3 tm-border-0 tm-border-b tm-border-solid tm-border-secondary tm-py-4 tm-pl-6 tm-pr-14">
           <span
             aria-hidden="true"
@@ -185,9 +190,6 @@ export function HighlightPromoModal({
         </div>
         <ModalClose aria-label={JOB_MODAL_CLOSE_ARIA_LABEL} className="!tm-top-5" />
         <ModalBody className="tm-flex tm-min-h-0 tm-max-h-[calc(100vh-14rem)] tm-flex-col tm-gap-4 tm-overflow-y-auto tm-py-4">
-          <DialogPrimitive.Description className="tm-m-0 tm-text-sm tm-text-secondary-default">
-            {COPY.description}
-          </DialogPrimitive.Description>
           <div role="radiogroup" aria-label={COPY.title} className="tm-flex tm-flex-col tm-gap-3">
             {CHOICES.map((id) => (
               <ChoiceCard key={id} id={id} checked={selected === id} onSelect={select} />

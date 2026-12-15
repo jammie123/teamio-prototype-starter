@@ -48,18 +48,18 @@ export const JOB_MODAL_COPY = {
   },
   highlightPromo: {
     title: 'Získejte víc reakcí',
-    description:
-      'Podle našich dat může zvýrazněný inzerát získat až o 500 % vyšší návštěvnost a až o 400 % více odpovědí.',
     later: 'Později',
     choices: {
       top: {
         title: 'Topovat inzerát',
-        description: 'Zobrazí se na předních pozicích ve výpisu nabídek.',
+        description:
+          'Posune inzerát zpět na začátek výpisu v příslušné kategorii a lokalitě, kde zůstane, dokud ho neodsunou novější nebo topované nabídky konkurence.',
         confirm: 'Topovat inzerát',
       },
       highlight: {
         title: 'Zvýraznit inzerát',
-        description: 'Barevně vynikne mezi ostatními nabídkami.',
+        description:
+          'Připne inzerát na vrchol výpisu a vizuálně ho odliší, takže získá typicky 3–5× více zobrazení a rychlejší první reakce.',
         confirm: 'Zvýraznit inzerát',
       },
     },

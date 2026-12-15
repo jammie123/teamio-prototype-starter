@@ -420,4 +420,54 @@ describe('JobDetailStatsModal', () => {
     expect(totalCard).toHaveTextContent('15')
     expect(totalCard).toHaveTextContent('1,5 %')
   })
+
+  it('renders JobResponseRateBadge in both table and cards when responseRate is provided', () => {
+    render(
+      <JobDetailStatsModal
+        jobId="job-1"
+        defaultOpen
+        status="ready"
+        series={readyFixture.series}
+        summary={{
+          periodStartDate: '2026-08-01',
+          periodEndDate: '2026-11-04',
+          places: [
+            {
+              id: 'jobs-cz',
+              placeName: 'Jobs.cz',
+              logoType: 'jobs-cz',
+              url: 'https://www.jobs.cz',
+              views: 765,
+              reactions: 10,
+              startDate: '2026-08-01',
+              endDate: '2026-11-04',
+              responseRate: { status: 'above', typicalMin: 4, typicalMax: 8 },
+            },
+            {
+              id: 'prace-cz',
+              placeName: 'Práce.cz',
+              logoType: 'prace-cz',
+              views: 235,
+              reactions: 5,
+              startDate: '2026-08-15',
+              endDate: '2026-11-04',
+            },
+          ],
+        }}
+      />,
+    )
+
+    const table = screen.getByRole('table', { name: JOB_DETAIL_STATS_COPY.tableAriaLabel })
+    expect(within(table).getAllByTestId('job-detail-stats-place-response-rate')).toHaveLength(2)
+    expect(within(table).getByText('Nad očekáváním')).toBeInTheDocument()
+
+    const cardsContainer = screen.getByTestId('job-detail-stats-cards')
+    const cards = within(cardsContainer).getAllByTestId('job-detail-stats-card')
+    expect(within(cards[0]).getByTestId('job-detail-stats-card-response-rate')).toHaveTextContent(
+      'Nad očekáváním',
+    )
+    expect(
+      within(cards[1]).queryByTestId('job-detail-stats-card-response-rate'),
+    ).not.toBeInTheDocument()
+  })
 })

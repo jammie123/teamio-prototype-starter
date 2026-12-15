@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
 import { Alert } from '../Alert'
@@ -6,6 +6,7 @@ import { Button } from '../Button'
 import { Icon } from '../Icon'
 import { formatCount } from '../JobShared/formatCount'
 import { JobPortalLogo, jobPortalLogoTypeFromChannel } from '../JobPortalLogo'
+import { JobResponseRateBadge } from '../JobResponseRateBadge'
 import { Link } from '../Link'
 import {
   Modal,
@@ -102,6 +103,7 @@ export function JobDetailStatsModal({
   onRetry,
   className,
 }: JobDetailStatsModalProps) {
+  const contentRef = useRef<HTMLDivElement>(null)
   const [internalPeriod, setInternalPeriod] = useState<JobDetailStatsPeriod>(defaultPeriod)
   const [hiddenSeries, setHiddenSeries] =
     useState<JobDetailStatsHiddenSeries>(DEFAULT_HIDDEN_SERIES)
@@ -138,13 +140,19 @@ export function JobDetailStatsModal({
     status === 'empty' || (status === 'ready' && series.length === 0 && !showContentLoading)
   const showChart = status === 'ready' && !isEmpty && !showInitialLoading
   const showError = status === 'error'
-  const tableTotals =
-    summary && summary.places.length > 0 ? sumJobDetailStatsPlaces(summary.places) : null
+  const places = summary?.places ?? []
+  const hasResponseRate = places.some((place) => Boolean(place.responseRate))
+  const tableTotals = places.length > 0 ? sumJobDetailStatsPlaces(places) : null
 
   return (
     <Modal open={open} defaultOpen={defaultOpen} onOpenChange={handleOpenChange}>
       {trigger ? <ModalTrigger asChild>{trigger}</ModalTrigger> : null}
-      <ModalContent size="wide" className={className} data-testid="job-detail-stats-modal">
+      <ModalContent
+        ref={contentRef}
+        size="wide"
+        className={cn('!tm-overflow-visible', className)}
+        data-testid="job-detail-stats-modal"
+      >
         <ModalTitle className="tm-pb-0 tm-text-2xl">{JOB_DETAIL_STATS_COPY.title}</ModalTitle>
         <ModalClose aria-label={JOB_MODAL_CLOSE_ARIA_LABEL} />
         <ModalBody
@@ -249,6 +257,12 @@ export function JobDetailStatsModal({
                       <col className="tm-w-[14%]" />
                       <col className="tm-w-[14%]" />
                       <col className="tm-w-[22%]" />
+                      {hasResponseRate ? (
+                        <col
+                          data-testid="job-detail-stats-response-rate-col"
+                          className="tm-w-[12rem]"
+                        />
+                      ) : null}
                     </colgroup>
                     <TableHead>
                       <TableRow>
@@ -282,6 +296,16 @@ export function JobDetailStatsModal({
                         >
                           {JOB_DETAIL_STATS_COPY.columns.reactionRate}
                         </TableHeader>
+                        {hasResponseRate ? (
+                          <TableHeader
+                            scope="col"
+                            className="tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0"
+                          >
+                            <span className="tm-sr-only">
+                              {JOB_DETAIL_STATS_COPY.columns.responseRateComparison}
+                            </span>
+                          </TableHeader>
+                        ) : null}
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -326,6 +350,26 @@ export function JobDetailStatsModal({
                           <TableCell className="tm-px-2 tm-py-1.5 tm-text-13 tm-tabular-nums tm-text-right tm-text-primary-default">
                             {formatJobDetailStatsReactionRate(place.views, place.reactions)}
                           </TableCell>
+                          {hasResponseRate ? (
+                            <TableCell
+                              data-testid="job-detail-stats-place-response-rate"
+                              className="tm-px-2 tm-py-1.5"
+                            >
+                              {place.responseRate ? (
+                                <JobResponseRateBadge
+                                  status={place.responseRate.status}
+                                  responses={place.reactions}
+                                  views={place.views}
+                                  typicalMin={place.responseRate.typicalMin}
+                                  typicalMax={place.responseRate.typicalMax}
+                                  minViews={place.responseRate.minViews}
+                                  showInconclusive={place.responseRate.showInconclusive}
+                                  placement="top-end"
+                                  portalContainerRef={contentRef}
+                                />
+                              ) : null}
+                            </TableCell>
+                          ) : null}
                         </TableRow>
                       ))}
                       {tableTotals ? (
@@ -346,6 +390,9 @@ export function JobDetailStatsModal({
                               tableTotals.reactions,
                             )}
                           </TableCell>
+                          {hasResponseRate ? (
+                            <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0" />
+                          ) : null}
                         </TableRow>
                       ) : null}
                     </TableBody>
@@ -361,17 +408,19 @@ export function JobDetailStatsModal({
                         className="tm-flex tm-flex-col tm-gap-3 tm-rounded-lg tm-border tm-border-secondary tm-bg-basic tm-p-4"
                         data-testid="job-detail-stats-card"
                       >
-                        <div className="tm-flex tm-min-w-0 tm-items-center tm-gap-2">
-                          <JobPortalLogo
-                            type={
-                              place.logoType ?? jobPortalLogoTypeFromChannel(place.placeName)
-                            }
-                            title=""
-                            className="tm-size-6 tm-shrink-0"
-                          />
-                          <span className="tm-min-w-0 tm-truncate tm-text-base tm-font-medium tm-leading-tight tm-text-primary-default">
-                            {place.placeName}
-                          </span>
+                        <div className="tm-flex tm-items-center tm-justify-between tm-gap-2">
+                          <div className="tm-flex tm-min-w-0 tm-items-center tm-gap-2">
+                            <JobPortalLogo
+                              type={
+                                place.logoType ?? jobPortalLogoTypeFromChannel(place.placeName)
+                              }
+                              title=""
+                              className="tm-size-6 tm-shrink-0"
+                            />
+                            <span className="tm-min-w-0 tm-truncate tm-text-base tm-font-semibold tm-leading-tight tm-text-primary-default">
+                              {place.placeName}
+                            </span>
+                          </div>
                           {place.url ? (
                             <Link
                               href={place.url}
@@ -379,42 +428,67 @@ export function JobDetailStatsModal({
                               variant="secondary"
                               underlined="never"
                               aria-label={`${JOB_DETAIL_STATS_COPY.openPlace}: ${place.placeName}`}
-                              className="tm-shrink-0"
+                              className="tm-inline-flex tm-size-8 tm-shrink-0 tm-items-center tm-justify-center tm-rounded tm-border tm-border-secondary"
                               data-testid="job-detail-stats-card-external-link"
                             >
                               <Icon name="external-link" className="tm-text-base" />
                             </Link>
                           ) : null}
                         </div>
-                        <div className="tm-text-13 tm-leading-normal tm-text-secondary-default">
-                          {formatPlacePublishedRange(place, summary)}
-                        </div>
-                        <div className="tm-grid tm-grid-cols-3 tm-gap-2">
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.views}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                        <dl className="tm-m-0 tm-flex tm-flex-col tm-gap-2 tm-text-sm">
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.published}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-medium tm-tabular-nums tm-text-left tm-text-primary-default">
+                              {formatPlacePublishedRange(place, summary)}
+                            </dd>
+                          </div>
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.views}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-medium tm-tabular-nums tm-text-left tm-text-primary-default">
                               {formatCount(place.views)}
-                            </div>
+                            </dd>
                           </div>
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.reactions}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactions}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-medium tm-tabular-nums tm-text-left tm-text-primary-default">
                               {formatCount(place.reactions)}
-                            </div>
+                            </dd>
                           </div>
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
-                              {formatJobDetailStatsReactionRate(place.views, place.reactions)}
-                            </div>
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}:
+                            </dt>
+                            <dd className="tm-m-0 tm-flex tm-flex-wrap tm-items-center tm-gap-2 tm-font-medium tm-tabular-nums tm-text-left tm-text-primary-default">
+                              <span>
+                                {formatJobDetailStatsReactionRate(place.views, place.reactions)}
+                              </span>
+                              {place.responseRate ? (
+                                <span
+                                  className="tm-shrink-0"
+                                  data-testid="job-detail-stats-card-response-rate"
+                                >
+                                  <JobResponseRateBadge
+                                    status={place.responseRate.status}
+                                    responses={place.reactions}
+                                    views={place.views}
+                                    typicalMin={place.responseRate.typicalMin}
+                                    typicalMax={place.responseRate.typicalMax}
+                                    minViews={place.responseRate.minViews}
+                                    showInconclusive={place.responseRate.showInconclusive}
+                                    placement="top-end"
+                                    portalContainerRef={contentRef}
+                                  />
+                                </span>
+                              ) : null}
+                            </dd>
                           </div>
-                        </div>
+                        </dl>
                       </article>
                     ))}
                     {tableTotals ? (
@@ -425,35 +499,35 @@ export function JobDetailStatsModal({
                         <div className="tm-text-base tm-font-semibold tm-leading-tight">
                           {JOB_DETAIL_STATS_COPY.columns.total}
                         </div>
-                        <div className="tm-grid tm-grid-cols-3 tm-gap-2">
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.views}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                        <dl className="tm-m-0 tm-flex tm-flex-col tm-gap-2 tm-text-sm">
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.views}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-semibold tm-tabular-nums tm-text-left tm-text-primary-default">
                               {formatCount(tableTotals.views)}
-                            </div>
+                            </dd>
                           </div>
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.reactions}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactions}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-semibold tm-tabular-nums tm-text-left tm-text-primary-default">
                               {formatCount(tableTotals.reactions)}
-                            </div>
+                            </dd>
                           </div>
-                          <div className="tm-rounded-md tm-bg-cover-light tm-px-3 tm-py-2">
-                            <div className="tm-text-xs tm-leading-normal tm-text-secondary-default">
-                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}
-                            </div>
-                            <div className="tm-text-lg tm-font-semibold tm-leading-normal tm-tabular-nums tm-text-primary-default">
+                          <div className="tm-grid tm-grid-cols-[150px_minmax(0,1fr)] tm-items-center tm-gap-3">
+                            <dt className="tm-text-secondary-default">
+                              {JOB_DETAIL_STATS_COPY.columns.reactionRate}:
+                            </dt>
+                            <dd className="tm-m-0 tm-font-semibold tm-tabular-nums tm-text-left tm-text-primary-default">
                               {formatJobDetailStatsReactionRate(
                                 tableTotals.views,
                                 tableTotals.reactions,
                               )}
-                            </div>
+                            </dd>
                           </div>
-                        </div>
+                        </dl>
                       </article>
                     ) : null}
                   </div>

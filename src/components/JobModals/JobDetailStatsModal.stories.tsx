@@ -8,6 +8,7 @@ import {
   sampleJobDetailStatsJobTitle,
   sampleJobDetailStatsPublishedAt,
   sampleJobDetailStatsPublishedRecent,
+  withJobDetailStatsResponseRates,
 } from './jobDetailStatsFixtures'
 import type { JobDetailStatsPeriod } from './jobDetailStatsPeriod'
 
@@ -18,6 +19,10 @@ const defaultFixture = jobDetailStatsFixtureForPeriod(
   sampleJobDetailStatsPublishedAt,
   STORY_TODAY,
 )
+const defaultSummaryWithResponseRates = {
+  ...defaultFixture.summary,
+  places: withJobDetailStatsResponseRates(defaultFixture.summary.places),
+}
 
 const meta = {
   id: 'jobs-jobmodals-detail-stats',
@@ -27,7 +32,7 @@ const meta = {
     jobId: 'job-pm-001',
     status: 'ready',
     series: defaultFixture.series,
-    summary: defaultFixture.summary,
+    summary: defaultSummaryWithResponseRates,
     onPeriodChange: fn(),
     onRetry: fn(),
   },
@@ -49,6 +54,13 @@ export const WithJobTitle: Story = {
   args: {
     defaultOpen: true,
     jobTitle: sampleJobDetailStatsJobTitle,
+  },
+}
+
+export const WithoutResponseRate: Story = {
+  args: {
+    defaultOpen: true,
+    summary: defaultFixture.summary,
   },
 }
 

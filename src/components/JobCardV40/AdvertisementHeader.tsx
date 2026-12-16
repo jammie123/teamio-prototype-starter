@@ -152,8 +152,8 @@ export function AdvertisementHeader({
                     !highlighted && 'tm-font-semibold md:tm-font-normal',
                     LABEL_WEIGHT[tone],
                     highlighted
-                      ? (tone === 'warning' || tone === 'ended') && 'tm-uppercase'
-                      : (tone === 'warning' || tone === 'ended') && 'md:tm-uppercase',
+                      ? tone === 'warning' && 'tm-uppercase'
+                      : tone === 'warning' && 'md:tm-uppercase',
                   ],
             )}
           >

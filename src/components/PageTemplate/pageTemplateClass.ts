@@ -6,7 +6,7 @@ export function pageTemplateClass(className?: string) {
 
 export function pageTemplateColumnClass(isCollapsed: boolean) {
   return cn(
-    isCollapsed ? 'tm-ml-left-menu-collapsed' : 'tm-ml-left-menu',
+    isCollapsed ? 'md:tm-ml-left-menu-collapsed' : 'md:tm-ml-left-menu',
     'tm-flex',
     'tm-min-h-screen',
     'tm-min-w-0',

@@ -16,13 +16,18 @@ export const TabsList = forwardRef<
       ref={ref}
       className={cn(
         'tm-flex',
-        'tm-flex-wrap',
+        'tm-flex-nowrap',
+        'sm:tm-flex-wrap',
+        'tm-overflow-x-auto',
+        'sm:tm-overflow-x-visible',
         'tm-items-center',
         'tm-gap-2',
         'tm-justify-start',
         'tm-m-0',
         'tm--mx-2',
         'tm-p-0',
+        'tm-pb-px',
+        'sm:tm-pb-0',
         'tm-border-none',
         className,
       )}
@@ -50,6 +55,8 @@ export const TabsTrigger = forwardRef<
         'tm-group',
         'tm-relative',
         'tm-inline-flex',
+        'tm-shrink-0',
+        'tm-whitespace-nowrap',
         'tm-items-center',
         'tm-gap-2',
         'tm-p-2',

@@ -138,4 +138,25 @@ describe('Tabs', () => {
       'Aktivní nábor, který mohou a nemusí mít inzeráty',
     )
   })
+
+  it('uses horizontal scroll without wrapping on mobile', () => {
+    render(
+      <Tabs defaultValue="one">
+        <TabsList aria-label="Mobilní záložky">
+          <TabsTrigger value="one">První</TabsTrigger>
+          <TabsTrigger value="two">Druhá</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+
+    expect(screen.getByRole('tablist', { name: 'Mobilní záložky' })).toHaveClass(
+      'tm-flex-nowrap',
+      'tm-overflow-x-auto',
+      'sm:tm-flex-wrap',
+    )
+    expect(screen.getByRole('tab', { name: 'První' })).toHaveClass(
+      'tm-shrink-0',
+      'tm-whitespace-nowrap',
+    )
+  })
 })

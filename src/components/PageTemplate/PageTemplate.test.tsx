@@ -38,18 +38,19 @@ describe('PageTemplate', () => {
     expect(screen.getByText('Jan Fuxa')).toBeInTheDocument()
   })
 
-  it('uses expanded content margin by default and forces fixed LeftMenu', () => {
+  it('uses expanded content margin by default, forces fixed LeftMenu, and hides it on mobile', () => {
     render(
       <PageTemplate leftMenu={{ ...leftMenu, position: 'static' }} headerTop={headerTop}>
         content
       </PageTemplate>,
     )
 
-    expect(screen.getByTestId('page-template-column')).toHaveClass('tm-ml-left-menu')
+    expect(screen.getByTestId('page-template-column')).toHaveClass('md:tm-ml-left-menu')
     expect(screen.getByTestId('page-template-column')).not.toHaveClass(
-      'tm-ml-left-menu-collapsed',
+      'md:tm-ml-left-menu-collapsed',
     )
     expect(screen.getByTestId('left-menu')).toHaveClass('tm-fixed')
+    expect(screen.getByTestId('left-menu')).toHaveClass('tm-hidden', 'md:tm-flex')
   })
 
   it('uses collapsed content margin when leftMenu is collapsed', () => {
@@ -63,7 +64,7 @@ describe('PageTemplate', () => {
     )
 
     expect(screen.getByTestId('page-template-column')).toHaveClass(
-      'tm-ml-left-menu-collapsed',
+      'md:tm-ml-left-menu-collapsed',
     )
     expect(screen.getByTestId('left-menu')).toHaveAttribute('data-collapsed', 'true')
   })
@@ -81,13 +82,13 @@ describe('PageTemplate', () => {
       </PageTemplate>,
     )
 
-    expect(screen.getByTestId('page-template-column')).toHaveClass('tm-ml-left-menu')
+    expect(screen.getByTestId('page-template-column')).toHaveClass('md:tm-ml-left-menu')
 
     await user.click(screen.getByRole('button', { name: 'Sbalit navigaci' }))
 
     expect(onCollapsedChange).toHaveBeenCalledWith(true)
     expect(screen.getByTestId('page-template-column')).toHaveClass(
-      'tm-ml-left-menu-collapsed',
+      'md:tm-ml-left-menu-collapsed',
     )
     expect(screen.getByTestId('left-menu')).toHaveAttribute('data-collapsed', 'true')
   })

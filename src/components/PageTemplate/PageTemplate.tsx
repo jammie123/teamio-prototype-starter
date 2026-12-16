@@ -65,6 +65,7 @@ export const PageTemplate = forwardRef<HTMLDivElement, PageTemplateProps>(
       >
         <LeftMenu
           {...leftMenuRest}
+          className={cn('tm-hidden md:tm-flex', leftMenuRest.className)}
           isCollapsible={isCollapsible}
           isCollapsed={isControlled ? controlledCollapsed : collapsed}
           defaultCollapsed={defaultCollapsed}

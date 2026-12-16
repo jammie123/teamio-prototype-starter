@@ -1,11 +1,13 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type MouseEvent,
+  type PointerEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
 import { cn } from '../../lib/cn'
@@ -20,14 +22,21 @@ export const JOB_DETAIL_STATS_CHART_STROKE = {
   reactions: '#0087d6',
 } as const
 
-const VIEWBOX = { width: 800, height: 152 }
-const PLOT = { left: 44, right: 744, top: 8, bottom: 128 }
-const GRID_YS = [8, 38, 68, 98]
-const X_LABEL_Y = 144
-/** Axis label size on screen (`tm-text-xs`); the SVG scales, so labels are counter-scaled. */
+const DEFAULT_CHART_WIDTH = 800
+const DESKTOP_CHART_HEIGHT = 152
+const COMPACT_CHART_HEIGHT = 196
+const COMPACT_BREAKPOINT = 520
+/** Axis label size on screen (`tm-text-xs`). */
 const AXIS_FONT_PX = 12
 /** Series line thickness on screen in px (non-scaling stroke, so it stays thin in wide charts). */
 const CHART_LINE_PX = 2
+
+interface PlotBounds {
+  left: number
+  right: number
+  top: number
+  bottom: number
+}
 
 export type JobDetailStatsSeriesKey = 'views' | 'reactions'
 
@@ -122,26 +131,27 @@ function yForValue(value: number, max: number, bottom: number, top: number): num
   return bottom - ratio * (bottom - top)
 }
 
-function indexToPlotX(index: number, seriesLength: number): number {
-  const width = PLOT.right - PLOT.left
+function indexToPlotX(index: number, seriesLength: number, plot: PlotBounds): number {
+  const width = plot.right - plot.left
   const lastIndex = Math.max(seriesLength - 1, 1)
-  return PLOT.left + (index / lastIndex) * width
+  return plot.left + (index / lastIndex) * width
 }
 
 function pointsToPolyline(
   series: JobDetailStatsTimeSeriesPoint[],
   valueKey: 'views' | 'reactions',
   max: number,
+  plot: PlotBounds,
 ): string {
   if (series.length === 0) {
     return ''
   }
-  const width = PLOT.right - PLOT.left
+  const width = plot.right - plot.left
   const lastIndex = Math.max(series.length - 1, 1)
   return series
     .map((point, index) => {
-      const x = PLOT.left + (index / lastIndex) * width
-      const y = yForValue(point[valueKey], max, PLOT.bottom, PLOT.top)
+      const x = plot.left + (index / lastIndex) * width
+      const y = yForValue(point[valueKey], max, plot.bottom, plot.top)
       return `${x},${y}`
     })
     .join(' ')
@@ -208,10 +218,27 @@ export function JobDetailStatsChart({
     return () => observer.disconnect()
   }, [])
 
-  // Wider containers scale the whole viewBox up; keep axis text at AXIS_FONT_PX instead of growing.
-  // Narrower containers still shrink the text with the chart, as before.
-  const scale = svgWidth > 0 ? svgWidth / VIEWBOX.width : 1
-  const axisFontSize = Math.min(AXIS_FONT_PX, AXIS_FONT_PX / scale)
+  const chartWidth = svgWidth > 0 ? Math.round(svgWidth) : DEFAULT_CHART_WIDTH
+  const isCompact = chartWidth < COMPACT_BREAKPOINT
+  const chartHeight = isCompact ? COMPACT_CHART_HEIGHT : DESKTOP_CHART_HEIGHT
+  const plot = useMemo<PlotBounds>(() => {
+    const left = isCompact ? 34 : 44
+    const rightPadding = isCompact ? 34 : 56
+    return {
+      left,
+      right: Math.max(left + 1, chartWidth - rightPadding),
+      top: 8,
+      bottom: chartHeight - 24,
+    }
+  }, [chartWidth, chartHeight, isCompact])
+
+  const gridYs = useMemo(() => {
+    const step = (plot.bottom - plot.top) / 4
+    return [0, 1, 2, 3].map((index) => plot.top + step * index)
+  }, [plot])
+
+  const xLabelY = chartHeight - 8
+  const axisFontSize = AXIS_FONT_PX
   const axisBaselineOffset = axisFontSize / 3
 
   const maxViews = useMemo(
@@ -232,35 +259,44 @@ export function JobDetailStatsChart({
     if (series.length <= 1) {
       return series.length === 1 ? [0] : []
     }
-    const count = Math.min(5, series.length)
+    const maxLabels = isCompact ? 3 : 5
+    const count = Math.min(maxLabels, series.length)
     const indices: number[] = []
     for (let i = 0; i < count; i += 1) {
       indices.push(Math.round((i / (count - 1)) * (series.length - 1)))
     }
     return indices
-  }, [series.length])
+  }, [series.length, isCompact])
 
   const resolveIndexFromEvent = useCallback(
-    (event: MouseEvent<SVGRectElement>) => {
+    (event: MouseEvent<SVGRectElement> | PointerEvent<SVGRectElement>) => {
       const svg = event.currentTarget.ownerSVGElement
       if (!svg || series.length === 0) {
         return null
       }
       const rect = svg.getBoundingClientRect()
-      const relativeX = ((event.clientX - rect.left) / rect.width) * VIEWBOX.width
-      const plotWidth = PLOT.right - PLOT.left
-      const clamped = Math.min(Math.max(relativeX - PLOT.left, 0), plotWidth)
+      if (rect.width <= 0) {
+        return null
+      }
+      const relativeX = ((event.clientX - rect.left) / rect.width) * chartWidth
+      const plotWidth = plot.right - plot.left
+      const clamped = Math.min(Math.max(relativeX - plot.left, 0), plotWidth)
       const index =
         series.length === 1 ? 0 : Math.round((clamped / plotWidth) * (series.length - 1))
-      const xView = indexToPlotX(index, series.length)
-      const anchorLeft = rect.left + (xView / VIEWBOX.width) * rect.width
+      const xView = indexToPlotX(index, series.length, plot)
+      const rawAnchorLeft = rect.left + (xView / chartWidth) * rect.width
+      const tooltipHalfWidth = 120
+      const anchorLeft =
+        typeof window !== 'undefined' && window.innerWidth > tooltipHalfWidth * 2
+          ? Math.min(Math.max(rawAnchorLeft, tooltipHalfWidth), window.innerWidth - tooltipHalfWidth)
+          : rawAnchorLeft
       return { index, anchorLeft, anchorTop: rect.top }
     },
-    [series.length],
+    [series.length, chartWidth, plot],
   )
 
   const updateTooltipFromEvent = useCallback(
-    (event: MouseEvent<SVGRectElement>) => {
+    (event: MouseEvent<SVGRectElement> | PointerEvent<SVGRectElement>) => {
       const next = resolveIndexFromEvent(event)
       if (next) {
         setTooltip(next)
@@ -269,8 +305,21 @@ export function JobDetailStatsChart({
     [resolveIndexFromEvent],
   )
 
+  useEffect(() => {
+    if (tooltip == null) {
+      return undefined
+    }
+    const handleOutsidePointerDown = (event: globalThis.PointerEvent) => {
+      if (svgRef.current && !svgRef.current.contains(event.target as Node)) {
+        setTooltip(null)
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsidePointerDown)
+    return () => document.removeEventListener('pointerdown', handleOutsidePointerDown)
+  }, [tooltip])
+
   const activePoint = tooltip != null ? series[tooltip.index] : null
-  const crosshairX = tooltip != null ? indexToPlotX(tooltip.index, series.length) : null
+  const crosshairX = tooltip != null ? indexToPlotX(tooltip.index, series.length, plot) : null
 
   return (
     <div className={cn('tm-flex tm-flex-col tm-gap-2', className)}>
@@ -281,23 +330,24 @@ export function JobDetailStatsChart({
       <div className="tm-relative tm-w-full tm-overflow-visible">
         <svg
           ref={svgRef}
-          viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`}
+          viewBox={`0 0 ${chartWidth} ${chartHeight}`}
           width="100%"
+          height={chartHeight}
           preserveAspectRatio="xMidYMid meet"
           role="img"
           aria-label={ariaLabel}
           className="tm-block tm-max-w-full"
         >
           <g stroke="#E0E0E0" strokeWidth={1}>
-            {GRID_YS.map((y) => (
-              <line key={y} x1={PLOT.left} y1={y} x2={PLOT.right} y2={y} />
+            {gridYs.map((y) => (
+              <line key={y} x1={plot.left} y1={y} x2={plot.right} y2={y} />
             ))}
           </g>
           <line
-            x1={PLOT.left}
-            y1={PLOT.bottom}
-            x2={PLOT.right}
-            y2={PLOT.bottom}
+            x1={plot.left}
+            y1={plot.bottom}
+            x2={plot.right}
+            y2={plot.bottom}
             stroke="#999999"
             strokeWidth={1}
           />
@@ -306,8 +356,8 @@ export function JobDetailStatsChart({
             {viewTicks.map((tick) => (
               <text
                 key={`views-${tick}`}
-                x={36}
-                y={yForValue(tick, viewsMax, PLOT.bottom, PLOT.top) + axisBaselineOffset}
+                x={plot.left - 8}
+                y={yForValue(tick, viewsMax, plot.bottom, plot.top) + axisBaselineOffset}
               >
                 {formatCount(Math.round(tick))}
               </text>
@@ -317,21 +367,25 @@ export function JobDetailStatsChart({
             {reactionTicks.map((tick) => (
               <text
                 key={`reactions-${tick}`}
-                x={754}
-                y={yForValue(tick, reactionsMax, PLOT.bottom, PLOT.top) + axisBaselineOffset}
+                x={plot.right + 8}
+                y={yForValue(tick, reactionsMax, plot.bottom, plot.top) + axisBaselineOffset}
               >
                 {formatCount(Math.round(tick))}
               </text>
             ))}
           </g>
 
-          <g fontFamily="inherit" fontSize={axisFontSize} fill="#666666" textAnchor="middle">
+          <g
+            fontFamily="inherit"
+            fontSize={axisFontSize}
+            fill="#666666"
+            textAnchor="middle"
+            data-testid="job-detail-stats-chart-x-labels"
+          >
             {xLabelIndices.map((index) => {
-              const width = PLOT.right - PLOT.left
-              const lastIndex = Math.max(series.length - 1, 1)
-              const x = PLOT.left + (index / lastIndex) * width
+              const x = indexToPlotX(index, series.length, plot)
               return (
-                <text key={series[index]?.date ?? index} x={x} y={X_LABEL_Y}>
+                <text key={series[index]?.date ?? index} x={x} y={xLabelY}>
                   {formatJobDetailStatsChartDate(series[index].date)}
                 </text>
               )
@@ -346,7 +400,7 @@ export function JobDetailStatsChart({
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"
-              points={pointsToPolyline(series, 'views', viewsMax)}
+              points={pointsToPolyline(series, 'views', viewsMax, plot)}
               data-testid="job-detail-stats-chart-views"
             />
           ) : null}
@@ -360,7 +414,7 @@ export function JobDetailStatsChart({
               strokeLinejoin="round"
               strokeLinecap="round"
               strokeDasharray="7 5"
-              points={pointsToPolyline(series, 'reactions', reactionsMax)}
+              points={pointsToPolyline(series, 'reactions', reactionsMax, plot)}
               data-testid="job-detail-stats-chart-reactions"
             />
           ) : null}
@@ -369,9 +423,9 @@ export function JobDetailStatsChart({
             <g pointerEvents="none" data-testid="job-detail-stats-chart-crosshair">
               <line
                 x1={crosshairX}
-                y1={PLOT.top}
+                y1={plot.top}
                 x2={crosshairX}
-                y2={PLOT.bottom}
+                y2={plot.bottom}
                 stroke="#767676"
                 strokeWidth={1}
                 strokeDasharray="4 3"
@@ -379,7 +433,7 @@ export function JobDetailStatsChart({
               {!hiddenSeries.views && activePoint ? (
                 <circle
                   cx={crosshairX}
-                  cy={yForValue(activePoint.views, viewsMax, PLOT.bottom, PLOT.top)}
+                  cy={yForValue(activePoint.views, viewsMax, plot.bottom, plot.top)}
                   r={4.5}
                   fill={JOB_DETAIL_STATS_CHART_STROKE.views}
                   stroke="#FFFFFF"
@@ -389,7 +443,7 @@ export function JobDetailStatsChart({
               {!hiddenSeries.reactions && activePoint ? (
                 <circle
                   cx={crosshairX}
-                  cy={yForValue(activePoint.reactions, reactionsMax, PLOT.bottom, PLOT.top)}
+                  cy={yForValue(activePoint.reactions, reactionsMax, plot.bottom, plot.top)}
                   r={4.5}
                   fill={JOB_DETAIL_STATS_CHART_STROKE.reactions}
                   stroke="#FFFFFF"
@@ -401,13 +455,22 @@ export function JobDetailStatsChart({
 
           {series.length > 0 ? (
             <rect
-              x={PLOT.left}
-              y={PLOT.top}
-              width={PLOT.right - PLOT.left}
-              height={PLOT.bottom - PLOT.top}
+              x={plot.left}
+              y={plot.top}
+              width={plot.right - plot.left}
+              height={plot.bottom - plot.top}
               fill="transparent"
+              style={{ touchAction: 'pan-y' }}
+              data-testid="job-detail-stats-chart-hit-area"
               onMouseMove={updateTooltipFromEvent}
               onMouseLeave={() => setTooltip(null)}
+              onPointerDown={updateTooltipFromEvent}
+              onPointerMove={updateTooltipFromEvent}
+              onPointerLeave={(event) => {
+                if (event.pointerType === 'mouse') {
+                  setTooltip(null)
+                }
+              }}
             />
           ) : null}
         </svg>

@@ -180,7 +180,7 @@ describe('JobDetailStatsModal', () => {
       JOB_DETAIL_STATS_PERIOD_LABELS.sincePublication,
     )
     const widget = screen.getByRole('region', { name: 'Statistický widget' })
-    expect(widget).toHaveClass('tm-py-8')
+    expect(widget).toHaveClass('tm-py-4', 'sm:tm-py-8')
     expect(widget).toContainElement(screen.getByTestId('job-detail-stats-period-header'))
     expect(widget).toContainElement(screen.getByTestId('job-detail-stats-legend-views'))
   })

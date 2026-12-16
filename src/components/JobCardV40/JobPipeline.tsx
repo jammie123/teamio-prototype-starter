@@ -113,7 +113,8 @@ export function JobPipeline({
             </span>
             <span
               className={cn(
-                'tm-text-13',
+                'tm-text-base',
+                'md:tm-text-13',
                 'tm-font-normal',
                 'tm-text-secondary-default',
                 onStatClick && 'group-hover:tm-text-action-link-active',

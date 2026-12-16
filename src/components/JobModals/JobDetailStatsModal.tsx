@@ -161,7 +161,7 @@ export function JobDetailStatsModal({
         >
           <section
             aria-label="Statistický widget"
-            className="tm-flex tm-flex-col tm-gap-4 tm-rounded-lg tm-border tm-border-secondary tm-px-3 tm-py-8"
+            className="tm-flex tm-flex-col tm-gap-4 tm-rounded-lg tm-border tm-border-secondary tm-px-3 tm-py-4 sm:tm-py-8"
           >
             <div className="tm-flex tm-flex-wrap tm-items-center tm-justify-between tm-gap-x-6 tm-gap-y-2">
               <JobDetailStatsPeriodHeader
@@ -173,7 +173,7 @@ export function JobDetailStatsModal({
                 <JobDetailStatsLegend hiddenSeries={hiddenSeries} onToggleSeries={handleToggleSeries} />
               ) : null}
             </div>
-            <div className="tm-relative tm-min-h-[152px] tm-overflow-visible">
+            <div className="tm-relative tm-min-h-[196px] sm:tm-min-h-[152px] tm-overflow-visible">
               {showError ? (
                 <Alert variant="error">
                   <p className="tm-m-0">{JOB_DETAIL_STATS_COPY.error}</p>

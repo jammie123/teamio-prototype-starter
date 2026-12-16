@@ -135,6 +135,7 @@ export function JobsFilterV2({
   moreFiltersOpen,
   defaultMoreFiltersOpen = false,
   onMoreFiltersOpenChange,
+  actions,
   className,
 }: JobsFilterProps) {
   const isOpenControlled = moreFiltersOpen !== undefined
@@ -159,7 +160,7 @@ export function JobsFilterV2({
 
   return (
     <div className={cn('tm-flex tm-flex-wrap tm-items-center tm-gap-4 tm-border-0 tm-bg-transparent tm-pt-8 tm-pb-0', className)}>
-      <div className="tm-relative tm-min-w-[16rem] tm-flex-1">
+      <div className="tm-relative tm-w-full sm:tm-w-auto sm:tm-min-w-[16rem] sm:tm-flex-1">
         <Icon
           name="search"
           className="tm-pointer-events-none tm-absolute tm-left-3 tm-top-1/2 tm-z-10 tm--translate-y-1/2 tm-text-secondary-default"
@@ -173,22 +174,26 @@ export function JobsFilterV2({
         />
       </div>
 
-      <FilterDropdown
-        label="Personalista"
-        emptyLabel="Všichni"
-        value={value.recruiterId}
-        options={recruiters}
-        onChange={(next) => patch('recruiterId', next)}
-      />
-
-      {sortOptions && onSortChange ? (
+      <div className="tm-flex tm-w-full tm-gap-4 sm:tm-contents">
         <FilterDropdown
-          label="Řazení"
-          value={sortValue ?? ''}
-          options={sortOptions}
-          onChange={onSortChange}
+          label="Personalista"
+          emptyLabel="Všichni"
+          value={value.recruiterId}
+          options={recruiters}
+          onChange={(next) => patch('recruiterId', next)}
+          className="tm-min-w-0 tm-flex-1 sm:tm-min-w-[12rem]"
         />
-      ) : null}
+
+        {sortOptions && onSortChange ? (
+          <FilterDropdown
+            label="Řazení"
+            value={sortValue ?? ''}
+            options={sortOptions}
+            onChange={onSortChange}
+            className="tm-min-w-0 tm-flex-1 sm:tm-min-w-[12rem]"
+          />
+        ) : null}
+      </div>
 
       <Dropdown
         autoClose={false}
@@ -257,12 +262,17 @@ export function JobsFilterV2({
       </Dropdown>
 
       <Link
-        className={cn('tm-ml-auto tm-shrink-0', !hasActiveFilters(value) && 'tm-invisible')}
+        className={cn(
+          'tm-ml-auto tm-shrink-0',
+          !hasActiveFilters(value) && 'tm-invisible max-xs:tm-hidden',
+        )}
         isDisabled={!hasActiveFilters(value)}
         onClick={handleReset}
       >
         Resetovat filtry
       </Link>
+
+      {actions}
     </div>
   )
 }

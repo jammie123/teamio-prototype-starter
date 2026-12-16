@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { StyleProps } from '../../lib/types'
 
 export type JobsFilterOption = { value: string; label: string; description?: string }
@@ -32,4 +33,5 @@ export interface JobsFilterProps extends StyleProps {
   moreFiltersOpen?: boolean
   defaultMoreFiltersOpen?: boolean
   onMoreFiltersOpenChange?: (open: boolean) => void
+  actions?: ReactNode
 }

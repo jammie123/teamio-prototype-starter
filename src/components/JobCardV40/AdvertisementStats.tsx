@@ -43,36 +43,41 @@ export function AdvertisementStats({
         className,
       )}
     >
-      {formattedViews !== undefined ? (
-        <>
-          <Link
-            underlined="never"
-            variant="secondary"
-            aria-label={`${formattedViews} zhlédnutí`}
-            data-testid="job-card-advertisement-aggregate-views"
-            className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-normal"
-            onClick={onStatistics}
-          >
-            <Icon name="eye" size={20} strokeWidth={1.5} aria-hidden />
-            {formattedViews}
-          </Link>
-          <div
-            role="separator"
-            aria-hidden
-            className="tm-mx-0.5 tm-h-3 tm-self-center tm-border-0 tm-border-l tm-border-solid tm-border-secondary"
-          />
-        </>
-      ) : null}
-      <Link
-        underlined="never"
-        variant="secondary"
-        data-testid="job-card-advertisement-detail-action"
-        className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-normal"
-        onClick={onDetail}
+      <div
+        data-testid="job-card-advertisement-stats-pill"
+        className="tm-inline-flex tm-items-center tm-gap-2 tm-rounded-full tm-border tm-border-solid tm-border-secondary tm-bg-basic tm-px-3 tm-py-1.5 md:tm-contents"
       >
-        Přehled
-        <Icon name="chevron-right" className="tm-text-base tm-leading-none" aria-hidden />
-      </Link>
+        {formattedViews !== undefined ? (
+          <>
+            <Link
+              underlined="never"
+              variant="secondary"
+              aria-label={`${formattedViews} zhlédnutí`}
+              data-testid="job-card-advertisement-aggregate-views"
+              className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-semibold !tm-text-primary-default md:tm-font-normal md:!tm-text-action-link-secondary-default"
+              onClick={onStatistics}
+            >
+              <Icon name="eye" size={20} strokeWidth={1.5} aria-hidden />
+              {formattedViews}
+            </Link>
+            <div
+              role="separator"
+              aria-hidden
+              className="tm-mx-0.5 tm-h-3 tm-self-center tm-border-0 tm-border-l tm-border-solid tm-border-secondary"
+            />
+          </>
+        ) : null}
+        <Link
+          underlined="never"
+          variant="primary"
+          data-testid="job-card-advertisement-detail-action"
+          className="tm-inline-flex tm-items-center tm-gap-1 tm-text-sm tm-font-normal md:tm-text-action-link-secondary-default md:hover:tm-text-action-link-secondary-hover"
+          onClick={onDetail}
+        >
+          Přehled
+          <Icon name="chevron-right" className="tm-text-base tm-leading-none" aria-hidden />
+        </Link>
+      </div>
       {action ? (
         <Button
           variant="primary"

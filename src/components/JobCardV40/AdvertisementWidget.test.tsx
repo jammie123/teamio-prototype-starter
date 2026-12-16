@@ -143,7 +143,9 @@ describe('AdvertisementWidget', () => {
     const channels = within(advertisement).getByTestId('job-card-advertisement-publications')
 
     expect(heading).toHaveTextContent('1. 1. – 1. 2. 2026')
-    expect(within(heading).queryByTestId('job-card-advertisement-heading-label')).not.toBeInTheDocument()
+    const runningLabel = within(heading).getByTestId('job-card-advertisement-heading-label')
+    expect(runningLabel).toHaveTextContent('Běží')
+    expect((runningLabel.parentElement as HTMLElement).className).toContain('md:tm-hidden')
     expect(heading.compareDocumentPosition(channels) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(channels.className).toContain('tm-hidden')
     expect(channels.className).toContain('md:tm-flex')

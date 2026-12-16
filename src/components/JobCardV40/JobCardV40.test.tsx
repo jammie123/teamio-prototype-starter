@@ -298,7 +298,9 @@ describe('JobCardV40', () => {
     expect(advertisement.className).toContain('tm-w-full')
     expect(advertisement.className).not.toContain('tm-pl-14')
     expect(advertisement.className).not.toContain('tm-border-t')
-    expect(screen.queryByTestId('job-card-advertisement-heading-label')).not.toBeInTheDocument()
+    const runningLabel = screen.getByTestId('job-card-advertisement-heading-label')
+    expect(runningLabel).toHaveTextContent('Běží')
+    expect((runningLabel.parentElement as HTMLElement).className).toContain('md:tm-hidden')
     expect(screen.getByTestId('job-card-advertisement-heading')).toHaveTextContent(
       '1. 1. – 1. 2. 2026',
     )
@@ -476,9 +478,11 @@ describe('JobCardV40', () => {
     expect(screen.queryByText('Přehled')).not.toBeInTheDocument()
   })
 
-  it('hides the heading label while the advertisement runs, also in different periods', () => {
+  it('shows a mobile-only Běží label while the advertisement runs and hides heading in different periods', () => {
     const { unmount } = renderJobCard()
-    expect(screen.queryByTestId('job-card-advertisement-heading-label')).not.toBeInTheDocument()
+    const runningLabel = screen.getByTestId('job-card-advertisement-heading-label')
+    expect(runningLabel).toHaveTextContent('Běží')
+    expect((runningLabel.parentElement as HTMLElement).className).toContain('md:tm-hidden')
     unmount()
 
     renderJobCard({

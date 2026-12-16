@@ -28,6 +28,20 @@ const LABEL_WEIGHT: Record<AdvertisementTone, string> = {
   neutral: 'tm-font-medium',
 }
 
+const MOBILE_PILL_CLASS: Record<AdvertisementTone, string> = {
+  success: 'tm-bg-emotion-success-background tm-text-emotion-success-emphasis',
+  warning: 'tm-bg-emotion-warning-background tm-text-emotion-warning-emphasis',
+  ended: 'tm-bg-emotion-danger-background tm-text-emotion-danger-emphasis',
+  neutral: 'tm-bg-teamio-dark/5 tm-text-secondary-default',
+}
+
+const MOBILE_DOT_CLASS: Record<AdvertisementTone, string> = {
+  success: 'tm-bg-emotion-success-active',
+  warning: 'tm-bg-emotion-warning-active',
+  ended: 'tm-bg-emotion-danger-active',
+  neutral: 'tm-bg-secondary-default',
+}
+
 /**
  * Status of the advertisement: label in a tone color with an optional date beside it.
  * Running advertisements carry no label, so only the date is shown.
@@ -43,6 +57,11 @@ export function AdvertisementHeader({
     return null
   }
 
+  const isMobileOnlyRunningLabel = !label && tone === 'success'
+  const effectiveLabel = label ?? (isMobileOnlyRunningLabel ? 'Běží' : undefined)
+  const isEnded = tone === 'ended'
+  const isMobileBar = isMobileOnlyRunningLabel || isEnded
+
   return (
     <div
       data-testid="job-card-advertisement-heading"
@@ -54,21 +73,63 @@ export function AdvertisementHeader({
         'tm-min-w-0',
         'tm-flex-row',
         'tm-flex-wrap',
-        'tm-items-start',
+        'tm-items-center',
         'tm-justify-start',
-        'tm-gap-8',
+        'tm-gap-2',
         'md:tm-items-baseline',
         'md:tm-gap-0',
         highlighted && ['tm-rounded', 'tm-p-2', 'tm-bg-emotion-warning-background'],
-        label && dateInfo && 'md:tm-justify-between',
+        isMobileOnlyRunningLabel && [
+          'tm-rounded',
+          'tm-p-2',
+          'tm-bg-emotion-success-background',
+          'md:tm-rounded-none',
+          'md:tm-p-0',
+          'md:tm-bg-transparent',
+        ],
+        isEnded && [
+          'tm-rounded',
+          'tm-p-2',
+          'tm-bg-teamio-dark/5',
+          'md:tm-rounded-none',
+          'md:tm-p-0',
+          'md:tm-bg-transparent',
+        ],
+        effectiveLabel &&
+          dateInfo &&
+          (isMobileOnlyRunningLabel
+            ? 'tm-justify-between md:tm-justify-start'
+            : 'tm-justify-between md:tm-justify-between'),
         'tm-whitespace-normal',
-        highlighted ? 'tm-text-base' : 'tm-text-sm',
+        highlighted
+          ? 'tm-text-base'
+          : isMobileBar
+            ? 'tm-text-base md:tm-text-sm'
+            : 'tm-text-sm',
         LABEL_CLASS[tone],
         className,
       )}
     >
-      {label ? (
-        <span className="tm-inline-flex tm-items-center tm-gap-1">
+      {effectiveLabel ? (
+        <span
+          className={cn(
+            'tm-inline-flex tm-items-center',
+            isMobileOnlyRunningLabel && 'md:tm-hidden',
+            highlighted || isMobileBar
+              ? 'tm-gap-1'
+              : [
+                  'tm-gap-1.5 tm-rounded-full tm-px-2.5 tm-py-1 md:tm-gap-1 md:tm-rounded-none md:tm-bg-transparent md:tm-p-0 md:tm-text-inherit',
+                  MOBILE_PILL_CLASS[tone],
+                ],
+          )}
+        >
+          {!highlighted && !isMobileBar ? (
+            <span
+              data-testid="job-card-advertisement-heading-dot"
+              aria-hidden
+              className={cn('tm-size-2 tm-shrink-0 tm-rounded-full md:tm-hidden', MOBILE_DOT_CLASS[tone])}
+            />
+          ) : null}
           {highlighted ? (
             <Icon
               name="clock"
@@ -80,12 +141,23 @@ export function AdvertisementHeader({
           <span
             data-testid="job-card-advertisement-heading-label"
             className={cn(
-              highlighted ? 'tm-text-base' : 'tm-text-sm',
-              LABEL_WEIGHT[tone],
-              (tone === 'warning' || tone === 'ended') && 'tm-uppercase',
+              highlighted
+                ? 'tm-text-base'
+                : isMobileBar
+                  ? 'tm-text-base md:tm-text-sm'
+                  : 'tm-text-xs md:tm-text-sm',
+              isMobileBar
+                ? ['tm-font-semibold tm-uppercase', isEnded && 'md:tm-font-medium']
+                : [
+                    !highlighted && 'tm-font-semibold md:tm-font-normal',
+                    LABEL_WEIGHT[tone],
+                    highlighted
+                      ? (tone === 'warning' || tone === 'ended') && 'tm-uppercase'
+                      : (tone === 'warning' || tone === 'ended') && 'md:tm-uppercase',
+                  ],
             )}
           >
-            {label}
+            {effectiveLabel}
           </span>
         </span>
       ) : null}
@@ -93,11 +165,15 @@ export function AdvertisementHeader({
         <span
           data-testid="job-card-advertisement-heading-date"
           className={cn(
-            highlighted ? 'tm-text-base' : 'tm-text-sm',
+            highlighted
+              ? 'tm-text-base'
+              : isMobileBar
+                ? 'tm-text-base md:tm-text-sm'
+                : 'tm-text-sm',
             'tm-font-normal tm-text-secondary-default',
           )}
         >
-          {label ? ' ' : null}
+          {effectiveLabel ? ' ' : null}
           {dateInfo}
         </span>
       ) : null}

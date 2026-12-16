@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { formatPublicationRange } from '../JobShared/advertisementSummary'
 import { JobModalBoost } from './JobModalBoost'
 import { JobModalProlong } from './JobModalProlong'
+import { JobModalProlongV2 } from './JobModalProlongV2'
 import { JobModalPublish } from './JobModalPublish'
 import { JobModalTop } from './JobModalTop'
 import { JobModalUnpublish } from './JobModalUnpublish'
@@ -40,6 +41,7 @@ describe('JobModal action wrappers', () => {
   it.each([
     ['Ukončit vystavení', () => <JobModalUnpublish defaultOpen places={livePlaces} />],
     ['Prodloužit a znovu vystavit', () => <JobModalProlong defaultOpen places={places} />],
+    ['Prodloužit nebo znovuvystavit', () => <JobModalProlongV2 defaultOpen places={places} />],
     ['Zveřejnit inzerát', () => <JobModalPublish defaultOpen places={places} />],
     ['Zvýraznit inzerát', () => <JobModalBoost defaultOpen />],
     ['Topovat', () => <JobModalTop defaultOpen />],
@@ -54,6 +56,9 @@ describe('JobModal action wrappers', () => {
 
     rerender(<JobModalProlong defaultOpen places={places} />)
     expect(await screen.findByRole('button', { name: 'Znovuvystavit inzeráty' })).toBeInTheDocument()
+
+    rerender(<JobModalProlongV2 defaultOpen places={places} />)
+    expect(await screen.findByRole('button', { name: 'Přejít na objednávku' })).toBeInTheDocument()
 
     rerender(<JobModalPublish defaultOpen places={places} />)
     expect(await screen.findByRole('button', { name: 'Zveřejnit' })).toBeInTheDocument()
@@ -174,5 +179,44 @@ describe('JobModal action wrappers', () => {
 
     const reveal = await screen.findByRole('button', { name: 'Zobrazit další portály' })
     expect(reveal).toBeInTheDocument()
+  })
+
+  it('renders credit account select, highlight sub-rows, and 3-part summary in ProlongV2', async () => {
+    render(
+      <JobModalProlongV2
+        defaultOpen
+        places={[
+          {
+            id: 'jobs',
+            name: 'Jobs.cz',
+            startDate: '12. 7. 2026',
+            endDate: liveEndDate,
+            priceLabel: '1 290 Kč',
+            credits: 12,
+            highlights: [
+              { type: 'jobstip', priceLabel: '1 490 Kč' },
+              { type: 'topovani', credits: 3 },
+              'lokality',
+              'logo',
+              'facebook',
+            ],
+          },
+        ]}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByLabelText('Konto kreditů')).toBeInTheDocument()
+    expect(within(dialog).getAllByTestId('job-modal-place-highlight-row')).toHaveLength(5)
+    expect(within(dialog).getByText('JobsTip')).toBeInTheDocument()
+    expect(within(dialog).getByText('1 490 Kč')).toBeInTheDocument()
+    expect(within(dialog).getByText('3 kreditů')).toBeInTheDocument()
+    expect(within(dialog).getByText('Topování')).toBeInTheDocument()
+    expect(within(dialog).getByText('Lokality')).toBeInTheDocument()
+    expect(within(dialog).getByText('Logo')).toBeInTheDocument()
+    expect(within(dialog).getByText('Zvýraznění na Facebooku')).toBeInTheDocument()
+    expect(within(dialog).getByTestId('job-modal-places-summary')).toHaveTextContent(
+      'celkem 1 vystavení · 15 kreditů · 2 780 Kč',
+    )
   })
 })

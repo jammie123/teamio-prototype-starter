@@ -13,6 +13,19 @@ export const JOB_MODAL_COPY = {
     showAdditionalPlaces: 'Zobrazit další portály',
     hideAdditionalPlaces: 'Skrýt tyto portály',
   },
+  prolongV2: {
+    title: 'Prodloužit nebo znovuvystavit',
+    description: 'Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.',
+    confirm: 'Přejít na objednávku',
+    creditAccountLabel: 'Konto kreditů',
+    highlights: {
+      jobstip: 'JobsTip',
+      topovani: 'Topování',
+      lokality: 'Lokality',
+      logo: 'Logo',
+      facebook: 'Zvýraznění na Facebooku',
+    },
+  },
   selectVisible: 'Označit vše',
   columns: {
     advertisementTitle: 'Název inzerátu',

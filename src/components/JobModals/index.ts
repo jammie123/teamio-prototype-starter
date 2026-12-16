@@ -1,6 +1,10 @@
 export type {
   JobModalAdvertisement,
   JobModalAdvertisementSection,
+  JobModalCreditAccount,
+  JobModalPlaceHighlight,
+  JobModalPlaceHighlightItem,
+  JobModalPlaceHighlightType,
   JobModalPublicationPlace,
   JobPreviewPublication,
 } from './types'
@@ -22,6 +26,11 @@ export {
 } from './JobModalActionPlaces'
 export { JobModalUnpublish, type JobModalUnpublishProps } from './JobModalUnpublish'
 export { JobModalProlong, type JobModalProlongProps } from './JobModalProlong'
+export {
+  DEFAULT_PROLONG_CREDIT_ACCOUNTS,
+  JobModalProlongV2,
+  type JobModalProlongV2Props,
+} from './JobModalProlongV2'
 export { JobModalPublish, type JobModalPublishProps } from './JobModalPublish'
 export { JobModalBoost, type JobModalBoostProps } from './JobModalBoost'
 export { JobModalTop, type JobModalTopProps } from './JobModalTop'

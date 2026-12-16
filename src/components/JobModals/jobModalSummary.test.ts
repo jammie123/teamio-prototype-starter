@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatPlacesSummary,
+  formatProlongSummary,
   formatTotalCostLabel,
   parsePlacePriceCzk,
   summarizeSelectedPlaces,
@@ -48,6 +49,19 @@ describe('formatPlacesSummary', () => {
 
   it('uses credits alone when there is no Kč total', () => {
     expect(formatTotalCostLabel(0, 8)).toBe('celkem 8 kreditů')
+  })
+})
+
+describe('formatProlongSummary', () => {
+  it('always shows vystavení, credits, and money totals with single celkem prefix', () => {
+    expect(
+      formatProlongSummary({
+        advertisementCount: 1,
+        placementCount: 3,
+        totalCzk: 1290,
+        totalCredits: 20,
+      }),
+    ).toBe('celkem 3 vystavení · 20 kreditů · 1 290 Kč')
   })
 })
 

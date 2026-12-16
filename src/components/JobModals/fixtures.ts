@@ -15,6 +15,13 @@ export const samplePlaces: JobModalPublicationPlace[] = [
     endDate: daysFromNow(20),
     priceLabel: '1 290 Kč',
     credits: 12,
+    highlights: [
+      { type: 'topovani', credits: 3 },
+      { type: 'jobstip', priceLabel: '1 490 Kč' },
+      { type: 'lokality', priceLabel: '490 Kč' },
+      { type: 'logo', priceLabel: 'zdarma' },
+      { type: 'facebook', priceLabel: '1 990 Kč' },
+    ],
   },
   {
     id: 'prace',
@@ -23,6 +30,10 @@ export const samplePlaces: JobModalPublicationPlace[] = [
     startDate: '12. 7. 2026',
     endDate: daysFromNow(4),
     credits: 8,
+    highlights: [
+      { type: 'topovani', credits: 2 },
+      { type: 'facebook', priceLabel: '990 Kč' },
+    ],
   },
   {
     id: 'career',

@@ -1,6 +1,26 @@
 import type { JobPortalLogoType } from '../JobPortalLogo'
 import type { JobPublicationStatus } from '../JobShared/types'
 
+export type JobModalPlaceHighlightType =
+  | 'jobstip'
+  | 'topovani'
+  | 'lokality'
+  | 'logo'
+  | 'facebook'
+
+export interface JobModalPlaceHighlightItem {
+  type: JobModalPlaceHighlightType
+  priceLabel?: string
+  credits?: number
+}
+
+export type JobModalPlaceHighlight = JobModalPlaceHighlightType | JobModalPlaceHighlightItem
+
+export interface JobModalCreditAccount {
+  id: string
+  label: string
+}
+
 export interface JobModalPublicationPlace {
   id: string
   name: string
@@ -14,6 +34,8 @@ export interface JobModalPublicationPlace {
   priceLabel?: string
   credits?: number
   logoType?: JobPortalLogoType
+  /** Purchased highlights/add-ons rendered as sub-rows under this jobboard in Prolong. */
+  highlights?: JobModalPlaceHighlight[]
 }
 
 export interface JobPreviewPublication {

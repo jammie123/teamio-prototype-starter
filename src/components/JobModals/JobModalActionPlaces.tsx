@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Fragment, useId, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
 import { Checkbox } from '../Checkbox'
@@ -7,6 +7,7 @@ import { formatPublicationRange } from '../JobShared/advertisementSummary'
 import { JobPortalLogo, jobPortalLogoTypeFromChannel } from '../JobPortalLogo'
 import { Link } from '../Link'
 import type { ModalProps } from '../Modal'
+import { Select } from '../Select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../Table'
 import { JobModalFrame } from './JobModalFrame'
 import { JOB_MODAL_COPY } from './jobModalCopy'
@@ -21,10 +22,15 @@ import {
   resolveProlongConfirmLabel,
   sortPlacesByOldestAdvertised,
 } from './jobModalPlaces'
-import { formatPlacesSummary, summarizeSelectedPlaces } from './jobModalSummary'
-import type { JobModalAdvertisementSection, JobModalPublicationPlace } from './types'
+import { formatPlacesSummary, formatProlongSummary, summarizeSelectedPlaces } from './jobModalSummary'
+import type {
+  JobModalAdvertisementSection,
+  JobModalCreditAccount,
+  JobModalPlaceHighlightType,
+  JobModalPublicationPlace,
+} from './types'
 
-export type JobModalPlacesTableVariant = 'default' | 'unpublish' | 'prolong'
+export type JobModalPlacesTableVariant = 'default' | 'unpublish' | 'prolong' | 'prolongV2'
 
 /** Fixed widths so stacked advertisement tables keep the same column grid. */
 const PLACE_COLUMN_CLASS = {
@@ -58,6 +64,12 @@ export interface JobModalActionPlacesProps extends StyleProps {
   onConfirm?: (selectedPlaceIds: string[]) => void
   hideCostColumn?: boolean
   placesTableVariant?: JobModalPlacesTableVariant
+  /** Optional credit account options rendered as a Select below the perex. */
+  creditAccounts?: JobModalCreditAccount[]
+  creditAccountLabel?: string
+  selectedCreditAccountId?: string
+  defaultCreditAccountId?: string
+  onCreditAccountChange?: (accountId: string) => void
   /**
    * Several advertisements in one modal: renders a single merged table with an
    * "Název inzerátu" column, a wider modal, and only places that ever ran
@@ -127,6 +139,57 @@ function filterSections(
   }))
 }
 
+function HighlightIcon({ type }: { type: JobModalPlaceHighlightType }) {
+  const commonProps = {
+    width: 15,
+    height: 15,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true as const,
+    className: 'tm-shrink-0 tm-text-link-default',
+  }
+
+  switch (type) {
+    case 'topovani':
+      return (
+        <svg {...commonProps}>
+          <path d="M5 4h14M12 20V8M7 13l5-5 5 5" />
+        </svg>
+      )
+    case 'jobstip':
+      return (
+        <svg {...commonProps}>
+          <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+        </svg>
+      )
+    case 'lokality':
+      return (
+        <svg {...commonProps}>
+          <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
+          <circle cx="12" cy="9.5" r="2.5" />
+        </svg>
+      )
+    case 'logo':
+      return (
+        <svg {...commonProps}>
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <path d="M21 15l-5-5L5 21" />
+        </svg>
+      )
+    case 'facebook':
+      return (
+        <svg {...commonProps}>
+          <path d="M3 10v4h4l8 4V6L7 10H3zM18 9a4 4 0 0 1 0 6" />
+        </svg>
+      )
+  }
+}
+
 function PlaceRow({
   place,
   selectedIds,
@@ -149,98 +212,159 @@ function PlaceRow({
   const logoType = place.logoType ?? jobPortalLogoTypeFromChannel(place.name)
   const cost = formatPlaceCost(place)
   const checked = selectedIds.includes(place.id)
-  const isProlong = placesTableVariant === 'prolong'
+  const isProlong = placesTableVariant === 'prolong' || placesTableVariant === 'prolongV2'
+  const isProlongV2 = placesTableVariant === 'prolongV2'
   const showAdvertisedFrom = placesTableVariant !== 'default'
   const runStatus = resolvePlaceRunStatus(place)
   const showStatus = showAdvertisedFrom && runStatus !== 'never'
   const newPeriod = isProlong ? formatNewPeriod(place) : undefined
-  const cellClass = cn('tm-px-2 tm-py-1.5', isLast && '!tm-border-b-0')
+  const highlights = isProlongV2 ? (place.highlights ?? []) : []
+  const hasHighlights = highlights.length > 0
+  const cellClass = cn(
+    'tm-px-2',
+    isProlongV2 ? 'tm-py-3' : 'tm-py-1.5',
+    (isLast || hasHighlights) && '!tm-border-b-0',
+  )
+  const totalColumns =
+    3 + (showAdvertisementColumn ? 1 : 0) + (isProlong ? 1 : 0) + (hideCostColumn ? 0 : 1)
 
   return (
-    <TableRow
-      data-testid="job-modal-place-row"
-      className="tm-cursor-pointer"
-      onClick={() => onToggle(place.id)}
-    >
-      <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.select)}>
-        <Checkbox
-          checked={checked}
-          aria-label={place.name}
-          onChange={() => onToggle(place.id)}
-          onClick={(event) => event.stopPropagation()}
-        />
-      </TableCell>
-      <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.name)}>
-        <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
-          <JobPortalLogo type={logoType} title="" className="tm-size-5 tm-shrink-0" />
-          <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
-            {place.name}
-          </span>
-        </span>
-      </TableCell>
-      {showAdvertisementColumn ? (
-        <TableCell
-          data-testid="job-modal-place-advertisement-title"
-          className={cn(cellClass, PLACE_COLUMN_CLASS.advertisement)}
-        >
-          <span
-            title={advertisementTitle}
-            className="tm-block tm-min-w-0 tm-truncate tm-text-base tm-leading-normal tm-text-primary-default"
-          >
-            {advertisementTitle || JOB_MODAL_EMPTY_VALUE}
+    <Fragment>
+      <TableRow
+        data-testid="job-modal-place-row"
+        className="tm-cursor-pointer"
+        onClick={() => onToggle(place.id)}
+      >
+        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.select)}>
+          <Checkbox
+            checked={checked}
+            aria-label={place.name}
+            onChange={() => onToggle(place.id)}
+            onClick={(event) => event.stopPropagation()}
+          />
+        </TableCell>
+        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.name)}>
+          <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
+            <JobPortalLogo type={logoType} title="" className="tm-size-5 tm-shrink-0" />
+            <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
+              {place.name}
+            </span>
           </span>
         </TableCell>
-      ) : null}
-      <TableCell
-        className={cn(
-          cellClass,
-          PLACE_COLUMN_CLASS.advertised,
-          'tm-text-sm tm-leading-normal tm-whitespace-nowrap tm-text-secondary-default',
-        )}
-      >
-        <span className="tm-flex tm-flex-col tm-gap-0.5">
-          <span
-            data-testid={showAdvertisedFrom ? 'job-modal-place-advertised-from' : undefined}
-            className="tm-tabular-nums tm-leading-normal"
+        {showAdvertisementColumn ? (
+          <TableCell
+            data-testid="job-modal-place-advertisement-title"
+            className={cn(cellClass, PLACE_COLUMN_CLASS.advertisement)}
           >
-            {showAdvertisedFrom
-              ? formatAdvertisedFrom(place)
-              : formatPublicationRange(place.startDate ?? '', place.endDate)}
-          </span>
-          {showStatus ? (
             <span
-              data-testid="job-modal-place-status"
-              className={cn(
-                'tm-text-sm tm-font-medium tm-leading-normal',
-                placeStatusToneClass(runStatus),
-              )}
+              title={advertisementTitle}
+              className="tm-block tm-min-w-0 tm-truncate tm-text-base tm-leading-normal tm-text-primary-default"
             >
-              {placeStatusLabel(runStatus, place)}
+              {advertisementTitle || JOB_MODAL_EMPTY_VALUE}
             </span>
-          ) : null}
-        </span>
-      </TableCell>
-      {isProlong && newPeriod ? (
+          </TableCell>
+        ) : null}
         <TableCell
-          data-testid="job-modal-place-new-period"
-          className={cn(cellClass, PLACE_COLUMN_CLASS.newPeriod)}
+          className={cn(
+            cellClass,
+            PLACE_COLUMN_CLASS.advertised,
+            'tm-text-sm tm-leading-normal tm-whitespace-nowrap tm-text-secondary-default',
+          )}
         >
           <span className="tm-flex tm-flex-col tm-gap-0.5">
-            <span className="tm-text-sm tm-font-normal tm-tabular-nums tm-leading-normal tm-text-secondary-default">
-              {newPeriod.range}
+            <span
+              data-testid={showAdvertisedFrom ? 'job-modal-place-advertised-from' : undefined}
+              className="tm-tabular-nums tm-leading-normal"
+            >
+              {showAdvertisedFrom
+                ? formatAdvertisedFrom(place)
+                : formatPublicationRange(place.startDate ?? '', place.endDate)}
             </span>
-            <span className="tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
-              {newPeriod.title}
-            </span>
+            {showStatus ? (
+              <span
+                data-testid="job-modal-place-status"
+                className={cn(
+                  'tm-text-sm tm-font-medium tm-leading-normal',
+                  placeStatusToneClass(runStatus),
+                )}
+              >
+                {placeStatusLabel(runStatus, place)}
+              </span>
+            ) : null}
           </span>
         </TableCell>
-      ) : null}
-      {hideCostColumn ? null : (
-        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.cost, 'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default')}>
-          {cost || '–'}
-        </TableCell>
-      )}
-    </TableRow>
+        {isProlong && newPeriod ? (
+          <TableCell
+            data-testid="job-modal-place-new-period"
+            className={cn(cellClass, PLACE_COLUMN_CLASS.newPeriod)}
+          >
+            <span className="tm-flex tm-flex-col tm-gap-0.5">
+              <span className="tm-text-sm tm-font-normal tm-tabular-nums tm-leading-normal tm-text-secondary-default">
+                {newPeriod.range}
+              </span>
+              <span className="tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
+                {newPeriod.title}
+              </span>
+            </span>
+          </TableCell>
+        ) : null}
+        {hideCostColumn ? null : (
+          <TableCell
+            className={cn(
+              cellClass,
+              PLACE_COLUMN_CLASS.cost,
+              'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default',
+            )}
+          >
+            {cost || '–'}
+          </TableCell>
+        )}
+      </TableRow>
+      {highlights.map((highlight, index) => {
+        const item = typeof highlight === 'string' ? { type: highlight } : highlight
+        const isLastHighlight = index === highlights.length - 1
+        const subRowCellClass = cn(
+          'tm-bg-cover-light tm-px-2 tm-py-0',
+          (!isLastHighlight || isLast) && '!tm-border-b-0',
+        )
+        const highlightCostParts: string[] = []
+        if (item.priceLabel) {
+          highlightCostParts.push(item.priceLabel)
+        }
+        if (item.credits != null) {
+          highlightCostParts.push(`${item.credits} kreditů`)
+        }
+        const highlightCost = highlightCostParts.join(' · ')
+        const labelColSpan = totalColumns - 1 - (hideCostColumn ? 0 : 1)
+
+        return (
+          <TableRow
+            key={`${place.id}-highlight-${item.type}-${index}`}
+            data-testid="job-modal-place-highlight-row"
+            className="tm-bg-cover-light"
+          >
+            <TableCell className={cn(subRowCellClass, PLACE_COLUMN_CLASS.select)} />
+            <TableCell colSpan={labelColSpan} className={subRowCellClass}>
+              <span className="tm-inline-flex tm-items-center tm-gap-2 tm-pl-3.5 tm-text-sm tm-font-normal tm-whitespace-nowrap tm-text-primary-default">
+                <HighlightIcon type={item.type} />
+                <span>{JOB_MODAL_COPY.prolongV2.highlights[item.type]}</span>
+              </span>
+            </TableCell>
+            {hideCostColumn ? null : (
+              <TableCell
+                className={cn(
+                  subRowCellClass,
+                  PLACE_COLUMN_CLASS.cost,
+                  'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default',
+                )}
+              >
+                {highlightCost || JOB_MODAL_EMPTY_VALUE}
+              </TableCell>
+            )}
+          </TableRow>
+        )
+      })}
+    </Fragment>
   )
 }
 
@@ -267,7 +391,8 @@ function PlacesTable({
   advertisementTitles?: Map<JobModalPublicationPlace, string>
 }) {
   const showAdvertisementColumn = advertisementTitles !== undefined
-  const isProlong = placesTableVariant === 'prolong'
+  const isProlong = placesTableVariant === 'prolong' || placesTableVariant === 'prolongV2'
+  const isProlongV2 = placesTableVariant === 'prolongV2'
   const dateColumnLabel =
     placesTableVariant === 'default'
       ? JOB_MODAL_COPY.columns.publication
@@ -284,7 +409,10 @@ function PlacesTable({
   const visibleSelectedCount = visibleIds.filter((id) => selectedIds.includes(id)).length
   const allVisibleSelected = visibleIds.length > 0 && visibleSelectedCount === visibleIds.length
   const someVisibleSelected = visibleSelectedCount > 0 && !allVisibleSelected
-  const headerClass = 'tm-px-2 tm-py-1.5 tm-text-13 tm-font-medium !tm-border-b-0'
+  const headerClass = cn(
+    'tm-px-2 tm-text-13 tm-font-medium !tm-border-b-0',
+    isProlongV2 ? 'tm-py-3' : 'tm-py-1.5',
+  )
 
   return (
     <Table data-testid="job-modal-places-table" className="tm-w-full tm-table-fixed tm-text-base">
@@ -384,9 +512,15 @@ export function JobModalActionPlaces({
   onConfirm,
   hideCostColumn = false,
   placesTableVariant = 'default',
+  creditAccounts,
+  creditAccountLabel = JOB_MODAL_COPY.prolongV2.creditAccountLabel,
+  selectedCreditAccountId,
+  defaultCreditAccountId,
+  onCreditAccountChange,
   isMultipleAdvertisements = false,
   className,
 }: JobModalActionPlacesProps) {
+  const creditAccountSelectId = useId()
   const resolvedSections = resolveSections(places, additionalPlaces, advertisementSections)
   const placeFilter = resolvePlaceFilter(placesTableVariant, isMultipleAdvertisements)
   const sections = placeFilter
@@ -405,8 +539,22 @@ export function JobModalActionPlaces({
   const [uncontrolledIds, setUncontrolledIds] = useState(
     () => defaultSelectedPlaceIds ?? sections.flatMap((section) => section.places.map((place) => place.id)),
   )
+  const isCreditAccountControlled = selectedCreditAccountId !== undefined
+  const [uncontrolledCreditAccountId, setUncontrolledCreditAccountId] = useState(
+    () => defaultCreditAccountId ?? creditAccounts?.[0]?.id ?? '',
+  )
   const [openAdditionalBySection, setOpenAdditionalBySection] = useState<Record<string, boolean>>({})
   const selectedIds = isControlled ? selectedPlaceIds : uncontrolledIds
+  const activeCreditAccountId = isCreditAccountControlled
+    ? selectedCreditAccountId
+    : uncontrolledCreditAccountId
+
+  function handleCreditAccountChange(accountId: string) {
+    if (!isCreditAccountControlled) {
+      setUncontrolledCreditAccountId(accountId)
+    }
+    onCreditAccountChange?.(accountId)
+  }
 
   function setSelectedIds(next: string[]) {
     if (!isControlled) {
@@ -431,12 +579,13 @@ export function JobModalActionPlaces({
       : JOB_MODAL_COPY.unpublish.confirm)
 
   const showSummary = placesTableVariant !== 'unpublish'
-  const summary = showSummary
-    ? formatPlacesSummary({
-        ...summarizeSelectedPlaces(sections, selectedIds),
-        hideCost: hideCostColumn,
-      })
-    : undefined
+  const summaryStats = showSummary ? summarizeSelectedPlaces(sections, selectedIds) : undefined
+  const summary =
+    showSummary && summaryStats
+      ? placesTableVariant === 'prolongV2'
+        ? formatProlongSummary({ ...summaryStats, hideCost: hideCostColumn })
+        : formatPlacesSummary({ ...summaryStats, hideCost: hideCostColumn })
+      : undefined
 
   function toggleVisiblePlaces(placeIds: string[]) {
     const allSelected = placeIds.length > 0 && placeIds.every((id) => selectedIds.includes(id))
@@ -466,6 +615,30 @@ export function JobModalActionPlaces({
       }
       className={cn(isMultipleAdvertisements && MULTIPLE_ADVERTISEMENTS_MODAL_CLASS, className)}
     >
+      {creditAccounts && creditAccounts.length > 0 ? (
+        <div
+          data-testid="job-modal-credit-account"
+          className="tm-mb-2 tm-flex tm-max-w-xs tm-shrink-0 tm-flex-col tm-gap-1"
+        >
+          <label
+            htmlFor={creditAccountSelectId}
+            className="tm-text-sm tm-font-medium tm-text-primary-default"
+          >
+            {creditAccountLabel}
+          </label>
+          <Select
+            id={creditAccountSelectId}
+            value={activeCreditAccountId}
+            onChange={(event) => handleCreditAccountChange(event.target.value)}
+          >
+            {creditAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.label}
+              </option>
+            ))}
+          </Select>
+        </div>
+      ) : null}
       {isMultipleAdvertisements ? (
         <div
           data-testid="job-modal-advertisement-section"

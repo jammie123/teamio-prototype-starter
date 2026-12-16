@@ -220,10 +220,12 @@ function PlaceRow({
   const newPeriod = isProlong ? formatNewPeriod(place) : undefined
   const highlights = isProlongV2 ? (place.highlights ?? []) : []
   const hasHighlights = highlights.length > 0
+  const [highlightsExpanded, setHighlightsExpanded] = useState(false)
+  const showHighlights = hasHighlights && highlightsExpanded
   const cellClass = cn(
     'tm-border-b-0 !tm-p-0 md:tm-border-b md:!tm-px-2',
     isProlongV2 ? 'md:!tm-py-3' : 'md:!tm-py-1.5',
-    (isLast || hasHighlights) && '!tm-border-b-0',
+    (isLast || showHighlights) && '!tm-border-b-0',
   )
   const mobileFieldCellClass =
     'tm-order-3 tm-col-span-2 tm-grid tm-grid-cols-[7rem_minmax(0,1fr)] tm-items-start tm-gap-x-2 md:tm-order-none md:tm-table-cell'
@@ -336,17 +338,36 @@ function PlaceRow({
             )}
           >
             <span className={mobileFieldLabelClass}>{`${JOB_MODAL_COPY.columns.cost}:`}</span>
-            <span className="tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default">
-              {cost || '–'}
+            <span className="tm-flex tm-flex-col tm-items-start">
+              <span className="tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default">
+                {cost || '–'}
+              </span>
+              {hasHighlights ? (
+                <Link
+                  variant="secondary"
+                  className="tm-text-xs"
+                  data-testid="job-modal-place-highlights-toggle"
+                  aria-expanded={highlightsExpanded}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    setHighlightsExpanded((open) => !open)
+                  }}
+                >
+                  {highlightsExpanded
+                    ? JOB_MODAL_COPY.prolongV2.hideHighlightedServices
+                    : JOB_MODAL_COPY.prolongV2.showHighlightedServices}
+                </Link>
+              ) : null}
             </span>
           </TableCell>
         )}
       </TableRow>
-      {highlights.map((highlight, index) => {
+      {showHighlights
+        ? highlights.map((highlight, index) => {
         const item = typeof highlight === 'string' ? { type: highlight } : highlight
         const isLastHighlight = index === highlights.length - 1
         const subRowCellClass = cn(
-          'tm-border-b-0 tm-bg-transparent tm-p-0 md:tm-border-b md:tm-bg-cover-light md:tm-px-2 md:tm-py-1',
+          'tm-border-b-0 tm-bg-transparent tm-p-0 md:tm-border-b md:tm-bg-cover-light/50 md:tm-px-2 md:tm-py-1',
           (!isLastHighlight || isLast) && '!tm-border-b-0',
         )
         const highlightCostParts: string[] = []
@@ -363,7 +384,7 @@ function PlaceRow({
           <TableRow
             key={`${place.id}-highlight-${item.type}-${index}`}
             data-testid="job-modal-place-highlight-row"
-            className="tm-mr-1.5 tm-mt-1.5 tm-inline-flex tm-items-center tm-rounded-md tm-bg-cover-light tm-p-3 md:tm-m-0 md:tm-table-row md:tm-rounded-none"
+            className="tm-mr-1.5 tm-mt-1.5 tm-inline-flex tm-items-center tm-rounded-md tm-bg-cover-light/50 tm-p-3 md:tm-m-0 md:tm-table-row md:tm-rounded-none"
           >
             <TableCell className={cn(subRowCellClass, 'tm-hidden md:tm-table-cell', PLACE_COLUMN_CLASS.select)} />
             <TableCell
@@ -389,7 +410,8 @@ function PlaceRow({
             )}
           </TableRow>
         )
-      })}
+      })
+        : null}
     </TableBody>
   )
 }

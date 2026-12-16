@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { formatPublicationRange } from '../JobShared/advertisementSummary'
@@ -207,6 +207,13 @@ describe('JobModal action wrappers', () => {
 
     const dialog = await screen.findByRole('dialog')
     expect(within(dialog).getByLabelText('Konto kreditů')).toBeInTheDocument()
+    expect(within(dialog).queryAllByTestId('job-modal-place-highlight-row')).toHaveLength(0)
+
+    const toggleLink = within(dialog).getByTestId('job-modal-place-highlights-toggle')
+    expect(toggleLink).toHaveTextContent('Zobrazit podrobnosti')
+    fireEvent.click(toggleLink)
+
+    expect(toggleLink).toHaveTextContent('Skrýt podrobnosti')
     expect(within(dialog).getAllByTestId('job-modal-place-highlight-row')).toHaveLength(5)
     expect(within(dialog).getByText('JobsTip')).toBeInTheDocument()
     expect(within(dialog).getByText('1 490 Kč')).toBeInTheDocument()
@@ -245,6 +252,7 @@ describe('JobModal action wrappers', () => {
       'tm-grid',
       'md:tm-table-row',
     )
+    fireEvent.click(within(dialog).getByTestId('job-modal-place-highlights-toggle'))
     expect(within(dialog).getByTestId('job-modal-place-highlight-row')).toHaveClass(
       'tm-inline-flex',
       'md:tm-table-row',

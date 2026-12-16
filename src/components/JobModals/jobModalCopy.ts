@@ -18,6 +18,8 @@ export const JOB_MODAL_COPY = {
     description: 'Vyberte, kde se má nabídka znovu zobrazit nebo kde se má prodloužit.',
     confirm: 'Přejít na objednávku',
     creditAccountLabel: 'Konto kreditů',
+    showHighlightedServices: 'Zobrazit podrobnosti',
+    hideHighlightedServices: 'Skrýt podrobnosti',
     highlights: {
       jobstip: 'JobsTip',
       topovani: 'Topování',

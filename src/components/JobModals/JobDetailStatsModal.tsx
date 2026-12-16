@@ -372,29 +372,6 @@ export function JobDetailStatsModal({
                           ) : null}
                         </TableRow>
                       ))}
-                      {tableTotals ? (
-                        <TableRow data-testid="job-detail-stats-table-total">
-                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-sm tm-font-semibold tm-text-primary-default">
-                            {JOB_DETAIL_STATS_COPY.columns.total}
-                          </TableCell>
-                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0" />
-                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                            {formatCount(tableTotals.views)}
-                          </TableCell>
-                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                            {formatCount(tableTotals.reactions)}
-                          </TableCell>
-                          <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0 tm-text-13 tm-font-semibold tm-tabular-nums tm-text-right tm-text-primary-default">
-                            {formatJobDetailStatsReactionRate(
-                              tableTotals.views,
-                              tableTotals.reactions,
-                            )}
-                          </TableCell>
-                          {hasResponseRate ? (
-                            <TableCell className="tm-px-2 tm-py-1.5 !tm-border-b-0" />
-                          ) : null}
-                        </TableRow>
-                      ) : null}
                     </TableBody>
                   </Table>
 

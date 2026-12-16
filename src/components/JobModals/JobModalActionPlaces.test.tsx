@@ -513,7 +513,7 @@ describe('JobModalActionPlaces', () => {
     const dialog = await screen.findByRole('dialog')
     const summary = within(dialog).getByTestId('job-modal-places-summary')
     expect(summary).toHaveTextContent('vystavení 2 · celkem 1 290 Kč / 8 kreditů')
-    expect(summary.parentElement).toHaveClass('tm-text-sm', 'tm-text-primary-default', 'tm-ml-auto')
+    expect(summary.parentElement).toHaveClass('tm-text-sm', 'tm-text-primary-default', 'sm:tm-ml-auto')
   })
 
   it('summarizes multiple advertisements with Inzerátů', async () => {

@@ -1,4 +1,4 @@
-import { Fragment, useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
 import { Checkbox } from '../Checkbox'
@@ -221,21 +221,24 @@ function PlaceRow({
   const highlights = isProlongV2 ? (place.highlights ?? []) : []
   const hasHighlights = highlights.length > 0
   const cellClass = cn(
-    'tm-px-2',
-    isProlongV2 ? 'tm-py-3' : 'tm-py-1.5',
+    'tm-border-b-0 !tm-p-0 md:tm-border-b md:!tm-px-2',
+    isProlongV2 ? 'md:!tm-py-3' : 'md:!tm-py-1.5',
     (isLast || hasHighlights) && '!tm-border-b-0',
   )
+  const mobileFieldCellClass =
+    'tm-order-3 tm-col-span-2 tm-grid tm-grid-cols-[7rem_minmax(0,1fr)] tm-items-start tm-gap-x-2 md:tm-order-none md:tm-table-cell'
+  const mobileFieldLabelClass = 'tm-text-13 tm-font-normal tm-text-secondary-default md:tm-hidden'
   const totalColumns =
     3 + (showAdvertisementColumn ? 1 : 0) + (isProlong ? 1 : 0) + (hideCostColumn ? 0 : 1)
 
   return (
-    <Fragment>
+    <TableBody className="tm-mt-3 tm-flex tm-flex-wrap tm-rounded-xl tm-border tm-border-solid tm-border-secondary tm-p-4 md:tm-mt-0 md:tm-table-row-group md:tm-rounded-none md:tm-border-0 md:tm-p-0">
       <TableRow
         data-testid="job-modal-place-row"
-        className="tm-cursor-pointer"
+        className="tm-grid tm-w-full tm-cursor-pointer tm-grid-cols-[minmax(0,1fr)_auto] tm-items-center tm-gap-x-3 tm-gap-y-2.5 md:tm-table-row md:tm-w-auto"
         onClick={() => onToggle(place.id)}
       >
-        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.select)}>
+        <TableCell className={cn(cellClass, 'tm-order-2 tm-w-auto md:tm-order-none md:tm-w-10')}>
           <Checkbox
             checked={checked}
             aria-label={place.name}
@@ -243,20 +246,28 @@ function PlaceRow({
             onClick={(event) => event.stopPropagation()}
           />
         </TableCell>
-        <TableCell className={cn(cellClass, PLACE_COLUMN_CLASS.name)}>
+        <TableCell
+          className={cn(
+            cellClass,
+            'tm-order-1 tm-min-w-0 tm-w-auto md:tm-order-none md:tm-w-[14.5rem]',
+          )}
+        >
           <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-2">
-            <JobPortalLogo type={logoType} title="" className="tm-size-5 tm-shrink-0" />
-            <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-leading-normal tm-text-primary-default">
+            <JobPortalLogo type={logoType} title="" className="tm-size-6 tm-shrink-0 md:tm-size-5" />
+            <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-semibold tm-leading-normal tm-text-primary-default md:tm-font-medium">
               {place.name}
             </span>
           </span>
         </TableCell>
         {showAdvertisementColumn ? (
           <TableCell
-            data-testid="job-modal-place-advertisement-title"
-            className={cn(cellClass, PLACE_COLUMN_CLASS.advertisement)}
+            className={cn(cellClass, mobileFieldCellClass, 'tm-w-auto md:tm-w-56')}
           >
+            <span className={mobileFieldLabelClass}>
+              {`${JOB_MODAL_COPY.columns.advertisementTitle}:`}
+            </span>
             <span
+              data-testid="job-modal-place-advertisement-title"
               title={advertisementTitle}
               className="tm-block tm-min-w-0 tm-truncate tm-text-base tm-leading-normal tm-text-primary-default"
             >
@@ -267,11 +278,14 @@ function PlaceRow({
         <TableCell
           className={cn(
             cellClass,
-            PLACE_COLUMN_CLASS.advertised,
-            'tm-text-sm tm-leading-normal tm-whitespace-nowrap tm-text-secondary-default',
+            mobileFieldCellClass,
+            'tm-w-auto md:tm-w-48 tm-text-sm tm-leading-normal md:tm-whitespace-nowrap tm-text-secondary-default',
           )}
         >
-          <span className="tm-flex tm-flex-col tm-gap-0.5">
+          <span className={mobileFieldLabelClass}>
+            {`${showAdvertisedFrom ? JOB_MODAL_COPY.columns.advertisedFrom : JOB_MODAL_COPY.columns.publication}:`}
+          </span>
+          <span className="tm-flex tm-flex-wrap tm-items-baseline tm-gap-x-2 tm-gap-y-0.5 md:tm-flex-col md:tm-gap-0.5">
             <span
               data-testid={showAdvertisedFrom ? 'job-modal-place-advertised-from' : undefined}
               className="tm-tabular-nums tm-leading-normal"
@@ -295,10 +309,15 @@ function PlaceRow({
         </TableCell>
         {isProlong && newPeriod ? (
           <TableCell
-            data-testid="job-modal-place-new-period"
-            className={cn(cellClass, PLACE_COLUMN_CLASS.newPeriod)}
+            className={cn(cellClass, mobileFieldCellClass, 'tm-w-auto md:tm-w-[14rem]')}
           >
-            <span className="tm-flex tm-flex-col tm-gap-0.5">
+            <span className={mobileFieldLabelClass}>
+              {`${JOB_MODAL_COPY.columns.newPeriod}:`}
+            </span>
+            <span
+              data-testid="job-modal-place-new-period"
+              className="tm-flex tm-flex-wrap tm-items-baseline tm-gap-x-2 tm-gap-y-0.5 md:tm-flex-col md:tm-gap-0.5"
+            >
               <span className="tm-text-sm tm-font-normal tm-tabular-nums tm-leading-normal tm-text-secondary-default">
                 {newPeriod.range}
               </span>
@@ -312,11 +331,14 @@ function PlaceRow({
           <TableCell
             className={cn(
               cellClass,
-              PLACE_COLUMN_CLASS.cost,
-              'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default',
+              mobileFieldCellClass,
+              'tm-w-auto md:tm-w-40 tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default',
             )}
           >
-            {cost || '–'}
+            <span className={mobileFieldLabelClass}>{`${JOB_MODAL_COPY.columns.cost}:`}</span>
+            <span className="tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default">
+              {cost || '–'}
+            </span>
           </TableCell>
         )}
       </TableRow>
@@ -324,7 +346,7 @@ function PlaceRow({
         const item = typeof highlight === 'string' ? { type: highlight } : highlight
         const isLastHighlight = index === highlights.length - 1
         const subRowCellClass = cn(
-          'tm-bg-cover-light tm-px-2 tm-py-0',
+          'tm-border-b-0 tm-bg-transparent tm-p-0 md:tm-border-b md:tm-bg-cover-light md:tm-px-2 md:tm-py-1',
           (!isLastHighlight || isLast) && '!tm-border-b-0',
         )
         const highlightCostParts: string[] = []
@@ -341,11 +363,14 @@ function PlaceRow({
           <TableRow
             key={`${place.id}-highlight-${item.type}-${index}`}
             data-testid="job-modal-place-highlight-row"
-            className="tm-bg-cover-light"
+            className="tm-mr-1.5 tm-mt-1.5 tm-inline-flex tm-items-center tm-rounded-md tm-bg-cover-light tm-p-3 md:tm-m-0 md:tm-table-row md:tm-rounded-none"
           >
-            <TableCell className={cn(subRowCellClass, PLACE_COLUMN_CLASS.select)} />
-            <TableCell colSpan={labelColSpan} className={subRowCellClass}>
-              <span className="tm-inline-flex tm-items-center tm-gap-2 tm-pl-3.5 tm-text-sm tm-font-normal tm-whitespace-nowrap tm-text-primary-default">
+            <TableCell className={cn(subRowCellClass, 'tm-hidden md:tm-table-cell', PLACE_COLUMN_CLASS.select)} />
+            <TableCell
+              colSpan={labelColSpan}
+              className={cn(subRowCellClass, 'tm-contents md:tm-table-cell')}
+            >
+              <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-1.5 tm-text-sm tm-font-medium tm-whitespace-nowrap tm-text-primary-default md:tm-gap-2 md:tm-pl-3.5 md:tm-font-normal">
                 <HighlightIcon type={item.type} />
                 <span>{JOB_MODAL_COPY.prolongV2.highlights[item.type]}</span>
               </span>
@@ -354,6 +379,7 @@ function PlaceRow({
               <TableCell
                 className={cn(
                   subRowCellClass,
+                  'tm-hidden md:tm-table-cell',
                   PLACE_COLUMN_CLASS.cost,
                   'tm-text-sm tm-font-normal tm-leading-normal tm-text-primary-default',
                 )}
@@ -364,7 +390,7 @@ function PlaceRow({
           </TableRow>
         )
       })}
-    </Fragment>
+    </TableBody>
   )
 }
 
@@ -410,13 +436,16 @@ function PlacesTable({
   const allVisibleSelected = visibleIds.length > 0 && visibleSelectedCount === visibleIds.length
   const someVisibleSelected = visibleSelectedCount > 0 && !allVisibleSelected
   const headerClass = cn(
-    'tm-px-2 tm-text-13 tm-font-medium !tm-border-b-0',
-    isProlongV2 ? 'tm-py-3' : 'tm-py-1.5',
+    'tm-text-13 tm-font-medium !tm-border-b-0',
+    isProlongV2 ? 'md:tm-py-3' : 'md:tm-py-1.5',
   )
 
   return (
-    <Table data-testid="job-modal-places-table" className="tm-w-full tm-table-fixed tm-text-base">
-      <colgroup>
+    <Table
+      data-testid="job-modal-places-table"
+      className="tm-block tm-w-full tm-table-fixed tm-text-base md:tm-table"
+    >
+      <colgroup className="tm-hidden md:tm-table-column-group">
         <col className={PLACE_COLUMN_CLASS.select} />
         <col className={PLACE_COLUMN_CLASS.name} />
         {showAdvertisementColumn ? <col className={PLACE_COLUMN_CLASS.advertisement} /> : null}
@@ -424,9 +453,14 @@ function PlacesTable({
         {isProlong ? <col className={PLACE_COLUMN_CLASS.newPeriod} /> : null}
         {hideCostColumn ? null : <col className={PLACE_COLUMN_CLASS.cost} />}
       </colgroup>
-      <TableHead>
-        <TableRow>
-          <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.select)}>
+      <TableHead className="tm-block tm-rounded-lg md:tm-table-header-group md:tm-rounded-none">
+        <TableRow className="tm-flex tm-items-center tm-gap-3 tm-border tm-border-solid tm-border-transparent tm-px-4 tm-py-3 md:tm-table-row md:tm-border-0 md:tm-p-0">
+          <TableHeader
+            className={cn(
+              headerClass,
+              'tm-flex tm-w-full tm-flex-row-reverse tm-items-center tm-justify-between tm-gap-3 !tm-p-0 md:tm-table-cell md:tm-w-10 md:!tm-px-2',
+            )}
+          >
             <Checkbox
               checked={allVisibleSelected}
               indeterminate={someVisibleSelected}
@@ -434,60 +468,81 @@ function PlacesTable({
               onChange={() => onToggleVisible(visibleIds)}
               onClick={(event) => event.stopPropagation()}
             />
+            <span className="tm-text-sm tm-font-semibold tm-text-primary-default md:tm-hidden">
+              {JOB_MODAL_COPY.selectVisible}
+            </span>
           </TableHeader>
-          <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.name)}>
+          <TableHeader className={cn(headerClass, 'tm-hidden md:tm-table-cell', PLACE_COLUMN_CLASS.name)}>
             {JOB_MODAL_COPY.columns.placeName}
           </TableHeader>
           {showAdvertisementColumn ? (
-            <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.advertisement)}>
+            <TableHeader
+              className={cn(
+                headerClass,
+                'tm-hidden md:tm-table-cell',
+                PLACE_COLUMN_CLASS.advertisement,
+              )}
+            >
               {JOB_MODAL_COPY.columns.advertisementTitle}
             </TableHeader>
           ) : null}
-          <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.advertised, 'tm-whitespace-nowrap')}>
+          <TableHeader
+            className={cn(
+              headerClass,
+              'tm-hidden md:tm-table-cell',
+              PLACE_COLUMN_CLASS.advertised,
+              'tm-whitespace-nowrap',
+            )}
+          >
             {dateColumnLabel}
           </TableHeader>
           {isProlong ? (
-            <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.newPeriod, 'tm-whitespace-nowrap')}>
+            <TableHeader
+              className={cn(
+                headerClass,
+                'tm-hidden md:tm-table-cell',
+                PLACE_COLUMN_CLASS.newPeriod,
+                'tm-whitespace-nowrap',
+              )}
+            >
               {JOB_MODAL_COPY.columns.newPeriod}
             </TableHeader>
           ) : null}
           {hideCostColumn ? null : (
-            <TableHeader className={cn(headerClass, PLACE_COLUMN_CLASS.cost)}>
+            <TableHeader className={cn(headerClass, 'tm-hidden md:tm-table-cell', PLACE_COLUMN_CLASS.cost)}>
               {JOB_MODAL_COPY.columns.cost}
             </TableHeader>
           )}
         </TableRow>
       </TableHead>
-      <TableBody>
-        {visiblePlaces.map((place) => (
-          <PlaceRow
-            key={place.id}
-            place={place}
-            selectedIds={selectedIds}
-            onToggle={onToggle}
-            hideCostColumn={hideCostColumn}
-            placesTableVariant={placesTableVariant}
-            advertisementTitle={advertisementTitles?.get(place)}
-            showAdvertisementColumn={showAdvertisementColumn}
-            isLast={place.id === lastPlaceId}
-          />
-        ))}
-        {additionalOpen
-          ? visibleAdditionalPlaces.map((place) => (
-              <PlaceRow
-                key={place.id}
-                place={place}
-                selectedIds={selectedIds}
-                onToggle={onToggle}
-                hideCostColumn={hideCostColumn}
-                placesTableVariant={placesTableVariant}
-                advertisementTitle={advertisementTitles?.get(place)}
-                showAdvertisementColumn={showAdvertisementColumn}
-                isLast={place.id === lastPlaceId}
-              />
-            ))
-          : null}
-      </TableBody>
+      {visiblePlaces.map((place) => (
+        <PlaceRow
+          key={place.id}
+          place={place}
+          selectedIds={selectedIds}
+          onToggle={onToggle}
+          hideCostColumn={hideCostColumn}
+          placesTableVariant={placesTableVariant}
+          advertisementTitle={advertisementTitles?.get(place)}
+          showAdvertisementColumn={showAdvertisementColumn}
+          isLast={place.id === lastPlaceId}
+        />
+      ))}
+      {additionalOpen
+        ? visibleAdditionalPlaces.map((place) => (
+            <PlaceRow
+              key={place.id}
+              place={place}
+              selectedIds={selectedIds}
+              onToggle={onToggle}
+              hideCostColumn={hideCostColumn}
+              placesTableVariant={placesTableVariant}
+              advertisementTitle={advertisementTitles?.get(place)}
+              showAdvertisementColumn={showAdvertisementColumn}
+              isLast={place.id === lastPlaceId}
+            />
+          ))
+        : null}
     </Table>
   )
 }
@@ -618,7 +673,7 @@ export function JobModalActionPlaces({
       {creditAccounts && creditAccounts.length > 0 ? (
         <div
           data-testid="job-modal-credit-account"
-          className="tm-mb-2 tm-flex tm-max-w-xs tm-shrink-0 tm-flex-col tm-gap-1"
+          className="tm-mb-2 tm-flex tm-w-full tm-shrink-0 tm-flex-col tm-gap-1 sm:tm-max-w-xs"
         >
           <label
             htmlFor={creditAccountSelectId}

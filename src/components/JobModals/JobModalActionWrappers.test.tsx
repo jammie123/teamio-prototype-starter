@@ -219,4 +219,39 @@ describe('JobModal action wrappers', () => {
       'celkem 1 vystavení · 15 kreditů · 2 780 Kč',
     )
   })
+
+  it('applies responsive mobile card and desktop table utility classes in Prolong and ProlongV2', async () => {
+    render(
+      <JobModalProlongV2
+        defaultOpen
+        places={[
+          {
+            id: 'jobs',
+            name: 'Jobs.cz',
+            startDate: '12. 7. 2026',
+            endDate: liveEndDate,
+            highlights: ['topovani'],
+          },
+        ]}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    expect(within(dialog).getByTestId('job-modal-places-table')).toHaveClass(
+      'tm-block',
+      'md:tm-table',
+    )
+    expect(within(dialog).getByTestId('job-modal-place-row')).toHaveClass(
+      'tm-grid',
+      'md:tm-table-row',
+    )
+    expect(within(dialog).getByTestId('job-modal-place-highlight-row')).toHaveClass(
+      'tm-inline-flex',
+      'md:tm-table-row',
+    )
+    expect(within(dialog).getByTestId('job-modal-credit-account')).toHaveClass(
+      'tm-w-full',
+      'sm:tm-max-w-xs',
+    )
+  })
 })

@@ -55,7 +55,7 @@ export function JobModalFrame({
     <Modal open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
       {trigger ? <ModalTrigger asChild>{trigger}</ModalTrigger> : null}
       <ModalContent size={size} className={className}>
-        <div className="tm-p-6 tm-pr-14">
+        <div className="tm-p-4 tm-pr-12 sm:tm-p-6 sm:tm-pr-14">
           <DialogPrimitive.Title
             className={cn('tm-m-0 tm-font-inherit tm-font-semibold', titleClassName)}
           >
@@ -68,20 +68,26 @@ export function JobModalFrame({
           ) : null}
         </div>
         <ModalClose aria-label={JOB_MODAL_CLOSE_ARIA_LABEL} />
-        <ModalBody className="tm-flex tm-min-h-0 tm-max-h-[calc(100vh-10rem)] tm-flex-col tm-gap-2 tm-overflow-y-auto tm-py-2">
+        <ModalBody className="tm-flex tm-min-h-0 tm-max-h-[calc(100vh-10rem)] tm-flex-col tm-gap-2 tm-overflow-y-auto tm-px-4 tm-py-2 sm:tm-px-6">
           {children}
         </ModalBody>
-        <ModalFooter className="tm-shrink-0 tm-items-center tm-bg-basic sm:tm-justify-between">
-          <span className="tm-flex tm-flex-wrap tm-items-center tm-gap-3 sm:tm-gap-x-4">
-            <Button isDisabled={confirmDisabled} onClick={onConfirm}>
+        <ModalFooter className="tm-shrink-0 tm-flex-col-reverse tm-items-stretch tm-gap-3 tm-bg-basic tm-p-4 sm:tm-flex-row sm:tm-items-center sm:tm-justify-between sm:tm-p-6">
+          <span className="tm-flex tm-w-full tm-flex-wrap tm-items-center tm-gap-2.5 sm:tm-w-auto sm:tm-gap-x-4">
+            <Button
+              isDisabled={confirmDisabled}
+              onClick={onConfirm}
+              className="tm-flex-1 sm:tm-flex-none"
+            >
               {confirmLabel}
             </Button>
             <ModalClose asChild aria-label={cancelLabel}>
-              <Button variant="secondary">{cancelLabel}</Button>
+              <Button variant="secondary" className="tm-flex-1 sm:tm-flex-none">
+                {cancelLabel}
+              </Button>
             </ModalClose>
           </span>
           {footerEnd ? (
-            <span className="tm-ml-auto tm-text-sm tm-whitespace-nowrap tm-text-primary-default">
+            <span className="tm-text-center tm-text-sm tm-whitespace-nowrap tm-text-primary-default sm:tm-ml-auto sm:tm-text-left">
               {footerEnd}
             </span>
           ) : null}

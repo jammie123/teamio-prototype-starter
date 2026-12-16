@@ -69,7 +69,7 @@ describe('JobModalFrame', () => {
     const dialog = await screen.findByRole('dialog')
     const footerEnd = within(dialog).getByTestId('job-modal-footer-end')
     expect(footerEnd).toHaveTextContent('vystavení 2 · celkem 1 290 Kč')
-    expect(footerEnd.parentElement).toHaveClass('tm-text-sm', 'tm-text-primary-default', 'tm-ml-auto')
+    expect(footerEnd.parentElement).toHaveClass('tm-text-sm', 'tm-text-primary-default', 'sm:tm-ml-auto')
   })
 
   it('disables confirm and does not call onConfirm when disabled', async () => {

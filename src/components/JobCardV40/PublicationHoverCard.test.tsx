@@ -104,8 +104,17 @@ describe('PublicationDetails with highlights', () => {
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveClass('tm-justify-between')
     expect(within(rows[0]).queryByTestId('job-portal-logo')).not.toBeInTheDocument()
-    expect(within(rows[0]).getByText('Jobstip')).toHaveClass('tm-text-teamio-pink')
-    expect(within(rows[1]).getByText('Topováno')).toHaveClass('tm-text-teamio-pink')
+    expect(within(rows[0]).getByText('Jobstip').parentElement).toHaveClass(
+      'tm-text-emotion-promotion-emphasis',
+    )
+    expect(within(rows[0]).getByText('Jobstip').parentElement).not.toHaveClass(
+      'tm-bg-emotion-promotion-background',
+    )
+    expect(rows[0].querySelector('[data-icon-name="megaphone"]')).toBeInTheDocument()
+    expect(within(rows[1]).getByText('Topováno').parentElement).toHaveClass(
+      'tm-text-emotion-promotion-emphasis',
+    )
+    expect(rows[1].querySelector('[data-icon-name="arrow-up-to-line"]')).toBeInTheDocument()
 
     const periods = screen.getAllByTestId('job-card-publication-highlight-period')
     expect(periods[0]).toHaveTextContent('8. 6. – 30. 9. 2026')

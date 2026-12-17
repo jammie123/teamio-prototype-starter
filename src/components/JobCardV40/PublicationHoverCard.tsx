@@ -7,6 +7,7 @@ import { JobPortalLogo, jobPortalLogoTypeFromChannel } from '../JobPortalLogo'
 import { Link } from '../Link'
 import { formatConversionRate, formatCount } from './lib/format'
 import { formatPublicationRange } from './lib/dates'
+import { getHighlightIconName } from './lib/highlightIcon'
 import { getPublicationStatusInfo, type PublicationStatusInfo } from './lib/publicationStatusInfo'
 import type { JobPublication, JobPublicationHighlight, JobPublicationStatus } from './types'
 
@@ -120,7 +121,7 @@ function PublicationRow({
   )
 }
 
-/** Paid placement (Jobstip, Topováno): pink name on the left, period on the right. No logo. */
+/** Paid placement (Jobstip, Topováno): icon + name on the left, period on the right. No badge or portal logo. */
 function HighlightRow({
   name,
   startDate,
@@ -135,7 +136,10 @@ function HighlightRow({
       data-testid="job-card-publication-highlight-row"
       className="tm-flex tm-min-w-0 tm-items-center tm-justify-between tm-gap-3"
     >
-      <span className="tm-min-w-0 tm-truncate tm-text-sm tm-font-medium tm-text-teamio-pink">{name}</span>
+      <span className="tm-inline-flex tm-min-w-0 tm-items-center tm-gap-1.5 tm-text-sm tm-font-medium tm-text-emotion-promotion-emphasis">
+        <Icon name={getHighlightIconName(name)} className="tm-shrink-0 tm-text-base" />
+        <span className="tm-truncate">{name}</span>
+      </span>
       <span
         data-testid="job-card-publication-highlight-period"
         className="tm-shrink-0 tm-text-sm tm-tabular-nums tm-text-secondary-default"

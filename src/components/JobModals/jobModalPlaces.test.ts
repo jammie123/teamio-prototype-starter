@@ -160,7 +160,7 @@ describe('formatNewPeriod', () => {
     ).toEqual({
       kind: 'extend',
       title: 'Prodloužení o 30 dní.',
-      range: 'Od 17.10.2026 do 15.11.2026',
+      range: '17.10 – 15.11.2026',
     })
   })
 
@@ -170,7 +170,7 @@ describe('formatNewPeriod', () => {
     ).toEqual({
       kind: 'republish',
       title: 'Na 30 dní',
-      range: 'od 6.10.2026-4.11.2026',
+      range: '6.10 – 4.11.2026',
     })
   })
 
@@ -178,7 +178,7 @@ describe('formatNewPeriod', () => {
     expect(formatNewPeriod(place(), now)).toEqual({
       kind: 'republish',
       title: 'Na 30 dní',
-      range: 'od 6.10.2026-4.11.2026',
+      range: '6.10 – 4.11.2026',
     })
   })
 
@@ -216,7 +216,7 @@ describe('formatNewPeriod', () => {
     ).toEqual({
       kind: 'republish',
       title: 'Na 30 dní',
-      range: 'od 6.10.2026-4.11.2026',
+      range: '6.10 – 4.11.2026',
     })
   })
 })

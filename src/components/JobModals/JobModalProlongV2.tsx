@@ -1,6 +1,6 @@
 import { JobModalActionPlaces, type JobModalActionPlacesProps } from './JobModalActionPlaces'
 import { JOB_MODAL_COPY } from './jobModalCopy'
-import type { JobModalCreditAccount } from './types'
+import type { JobModalAdvertisementSection, JobModalCreditAccount } from './types'
 
 export const DEFAULT_PROLONG_CREDIT_ACCOUNTS: JobModalCreditAccount[] = [
   { id: 'main', label: 'Hlavní konto (120 kreditů)' },
@@ -10,10 +10,18 @@ export const DEFAULT_PROLONG_CREDIT_ACCOUNTS: JobModalCreditAccount[] = [
 
 export type JobModalProlongV2Props = Omit<
   JobModalActionPlacesProps,
-  'title' | 'confirmLabel' | 'placesTableVariant'
+  | 'title'
+  | 'confirmLabel'
+  | 'placesTableVariant'
+  | 'additionalPlaces'
+  | 'additionalPlacesLabel'
+  | 'additionalPlacesHideLabel'
+  | 'advertisementSections'
 > & {
   title?: string
   confirmLabel?: string
+  /** Additional places are not supported in ProlongV2 — `additionalPlaces` is omitted from sections. */
+  advertisementSections?: Omit<JobModalAdvertisementSection, 'additionalPlaces'>[]
 }
 
 export function JobModalProlongV2({
@@ -21,6 +29,7 @@ export function JobModalProlongV2({
   description = JOB_MODAL_COPY.prolongV2.description,
   confirmLabel = JOB_MODAL_COPY.prolongV2.confirm,
   creditAccounts = DEFAULT_PROLONG_CREDIT_ACCOUNTS,
+  advertisementSections,
   ...rest
 }: JobModalProlongV2Props) {
   return (
@@ -30,6 +39,10 @@ export function JobModalProlongV2({
       description={description}
       confirmLabel={confirmLabel}
       creditAccounts={creditAccounts}
+      advertisementSections={advertisementSections?.map((section) => ({
+        ...section,
+        additionalPlaces: undefined,
+      }))}
       placesTableVariant="prolongV2"
     />
   )

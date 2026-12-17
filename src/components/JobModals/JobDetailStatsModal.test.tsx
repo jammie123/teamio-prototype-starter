@@ -59,6 +59,23 @@ describe('jobDetailStatsPeriod', () => {
 })
 
 describe('JobDetailStatsModal', () => {
+  it('shows the 24-hour data delay notice below the Přehled inzerce title', async () => {
+    render(
+      <JobDetailStatsModal
+        jobId="job-1"
+        defaultOpen
+        status="ready"
+        series={readyFixture.series}
+        summary={readyFixture.summary}
+      />,
+    )
+
+    const dialog = await screen.findByRole('dialog')
+    const notice = within(dialog).getByTestId('job-detail-stats-data-delay')
+    expect(notice).toHaveTextContent('Data v přehledu a v grafu jsou zobrazena se zpožděním 24 hodin.')
+    expect(within(dialog).getByText(JOB_DETAIL_STATS_COPY.title)).toBeInTheDocument()
+  })
+
   it('exposes dialog title Přehled inzerce', async () => {
     render(
       <JobDetailStatsModal

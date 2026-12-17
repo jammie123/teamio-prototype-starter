@@ -319,7 +319,7 @@ describe('AdvertisementWidget', () => {
     })
 
     const highlight = screen.getByTestId('job-card-publication-highlight')
-    expect(highlight).toHaveTextContent('+ Jobstip')
+    expect(highlight).toHaveTextContent(/^\+[\s\u200B]*Jobstip$/)
     expect(screen.getAllByTestId('job-card-publication-highlight-name')).toHaveLength(1)
   })
 

@@ -159,6 +159,12 @@ export function JobDetailStatsModal({
           className="tm-flex tm-min-h-0 tm-flex-col tm-gap-6 tm-pb-8"
           data-job-id={jobId}
         >
+          <p
+            className="tm-m-0 tm-text-sm tm-text-secondary-default"
+            data-testid="job-detail-stats-data-delay"
+          >
+            {JOB_DETAIL_STATS_COPY.dataDelayNotice}
+          </p>
           <section
             aria-label="Statistický widget"
             className="tm-flex tm-flex-col tm-gap-4 tm-rounded-lg tm-border tm-border-secondary tm-px-3 tm-py-4 sm:tm-py-8"

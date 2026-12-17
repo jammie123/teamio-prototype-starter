@@ -1,6 +1,7 @@
-import { Fragment } from 'react'
 import { cn } from '../../lib/cn'
 import type { StyleProps } from '../../lib/types'
+import { Icon } from '../Icon'
+import { getHighlightIconName } from './lib/highlightIcon'
 import { publicationSupportsHighlight } from './lib/publicationActions'
 import { PublicationDetails, PublicationHoverCard } from './PublicationHoverCard'
 import type { JobPublication, JobPublicationHighlight, JobPublicationStatus } from './types'
@@ -176,14 +177,19 @@ function PublicationHighlightName({
         <span
           data-testid="job-card-publication-highlight-name"
           className={cn(
-            'tm-border-0',
-            'tm-border-b',
-            'tm-border-dotted',
-            'tm-border-secondary',
-            'tm-font-normal',
-            'tm-text-teamio-pink',
+            'tm-inline-flex',
+            'tm-items-center',
+            'tm-gap-1',
+            'tm-rounded-full',
+            'tm-bg-emotion-promotion-background',
+            'tm-px-2',
+            'tm-py-0.5',
+            'tm-text-xs',
+            'tm-font-medium',
+            'tm-text-emotion-promotion-emphasis',
           )}
         >
+          <Icon name={getHighlightIconName(highlight.name)} className="tm-shrink-0 tm-text-sm" />
           {highlight.name}
         </span>
       }
@@ -224,36 +230,30 @@ export function PublicationHighlights({
         'tm-inline-flex',
         'tm-flex-wrap',
         'tm-items-center',
-        'tm-gap-x-1',
+        'tm-gap-1.5',
         'tm-font-normal',
         'tm-text-sm',
         className,
       )}
     >
       <span className="tm-text-secondary-default" aria-hidden>
-        +{' '}
+        +
       </span>
-      {highlights.map((highlight, index) => (
-        <Fragment key={highlight.id}>
-          {index > 0 ? (
-            <span className="tm-text-secondary-default" aria-hidden>
-              {', '}
-            </span>
-          ) : null}
-          <PublicationHighlightName
-            publication={publication}
-            highlight={highlight}
-            highlights={highlights}
-            onViewAdvertisement={onViewAdvertisement}
-            showProlong={showProlong}
-            onProlong={onProlong}
-            showHighlight={showHighlight}
-            onHighlight={onHighlight}
-            onRepublish={onRepublish}
-            status={status}
-            now={now}
-          />
-        </Fragment>
+      {highlights.map((highlight) => (
+        <PublicationHighlightName
+          key={highlight.id}
+          publication={publication}
+          highlight={highlight}
+          highlights={highlights}
+          onViewAdvertisement={onViewAdvertisement}
+          showProlong={showProlong}
+          onProlong={onProlong}
+          showHighlight={showHighlight}
+          onHighlight={onHighlight}
+          onRepublish={onRepublish}
+          status={status}
+          now={now}
+        />
       ))}
     </span>
   )

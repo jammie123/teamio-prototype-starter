@@ -2,6 +2,7 @@ import type { JobDetailStatsPeriod } from './jobDetailStatsPeriod'
 
 export const JOB_DETAIL_STATS_COPY = {
   title: 'Přehled inzerce',
+  dataDelayNotice: 'Data v přehledu a v grafu jsou zobrazena se zpožděním 24 hodin.',
   periodLabel: 'Období',
   changePeriod: 'Změnit',
   empty: 'Pro vybrané období nejsou k dispozici žádná data',

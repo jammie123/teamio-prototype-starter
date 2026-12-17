@@ -10,6 +10,12 @@ export type {
 } from './types'
 export { JobPublicationPlaceCard, type JobPublicationPlaceCardProps } from './JobPublicationPlaceCard'
 export {
+  JobPublicationCard,
+  type JobPublicationCardProps,
+  type JobPublicationCardService,
+  type JobPublicationCardStatus,
+} from './JobPublicationCard'
+export {
   JobAdvertisementChoiceCard,
   type JobAdvertisementChoiceCardProps,
 } from './JobAdvertisementChoiceCard'

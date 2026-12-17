@@ -57,7 +57,7 @@ describe('PublicationItem', () => {
 })
 
 describe('PublicationHighlights', () => {
-  it('prefixes a single highlight with + and uses normal weight', () => {
+  it('prefixes a single highlight with + and renders a promotion badge with megaphone icon', () => {
     render(
       <PublicationHighlights
         publication={publication}
@@ -66,14 +66,18 @@ describe('PublicationHighlights', () => {
     )
 
     const group = screen.getByTestId('job-card-publication-highlight')
-    expect(group).toHaveTextContent('+ Jobstip')
+    expect(group).toHaveTextContent(/^\+[\s\u200B]*Jobstip$/)
     const name = screen.getByTestId('job-card-publication-highlight-name')
     expect(name).toHaveTextContent('Jobstip')
-    expect(name.className).toContain('tm-font-normal')
-    expect(name.className).not.toContain('tm-font-medium')
+    expect(name).toHaveClass(
+      'tm-rounded-full',
+      'tm-bg-emotion-promotion-background',
+      'tm-text-emotion-promotion-emphasis',
+    )
+    expect(name.querySelector('[data-icon-name="megaphone"]')).toBeInTheDocument()
   })
 
-  it('separates multiple highlights with commas', () => {
+  it('renders multiple highlights as separate badges without commas and uses top icon for Topováno', () => {
     render(
       <PublicationHighlights
         publication={publication}
@@ -84,7 +88,11 @@ describe('PublicationHighlights', () => {
       />,
     )
 
-    expect(screen.getByTestId('job-card-publication-highlight')).toHaveTextContent('+ Jobstip, Topováno')
-    expect(screen.getAllByTestId('job-card-publication-highlight-name')).toHaveLength(2)
+    const group = screen.getByTestId('job-card-publication-highlight')
+    expect(group.textContent).not.toContain(',')
+    const badges = screen.getAllByTestId('job-card-publication-highlight-name')
+    expect(badges).toHaveLength(2)
+    expect(badges[0].querySelector('[data-icon-name="megaphone"]')).toBeInTheDocument()
+    expect(badges[1].querySelector('[data-icon-name="arrow-up-to-line"]')).toBeInTheDocument()
   })
 })

@@ -3,7 +3,6 @@ import { expect, fn, userEvent, within } from 'storybook/test'
 import { Button } from '../Button'
 import { JobModalProlongV2 } from './JobModalProlongV2'
 import {
-  additionalPlaces,
   creditsOnlyPlaces,
   pausedKusovkaPlaces,
   placesByAdvertisementId,
@@ -17,7 +16,6 @@ const meta = {
   component: JobModalProlongV2,
   args: {
     places: samplePlaces,
-    additionalPlaces,
     onConfirm: fn(),
   },
   parameters: {
@@ -53,7 +51,6 @@ export const CreditsOnly: Story = {
   args: {
     defaultOpen: true,
     places: creditsOnlyPlaces,
-    additionalPlaces,
   },
 }
 
@@ -73,7 +70,6 @@ export const MultipleAdvertisements: Story = {
       {
         advertisement: sampleAdvertisements[0],
         places: placesByAdvertisementId['ad-1'],
-        additionalPlaces,
       },
       {
         advertisement: sampleAdvertisements[1],

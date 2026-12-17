@@ -39,6 +39,16 @@ export function formatCzechDateCompact(date: Date) {
   return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`
 }
 
+/** Compact `D.M` (no year) for the start of a new-period range. */
+function formatCzechDayMonthCompact(date: Date) {
+  return `${date.getDate()}.${date.getMonth() + 1}`
+}
+
+/** New-period range: start without year, end with year, e.g. `12.7 – 12.8.2026`. */
+function formatNewPeriodRange(start: Date, end: Date) {
+  return `${formatCzechDayMonthCompact(start)} – ${formatCzechDateCompact(end)}`
+}
+
 export function formatAdvertisedFrom(place: JobModalPublicationPlace) {
   if (!place.startDate?.trim()) {
     return JOB_MODAL_EMPTY_VALUE
@@ -231,13 +241,13 @@ export function formatNewPeriod(place: JobModalPublicationPlace, now = new Date(
     return {
       kind: 'extend',
       title: `Prodloužení o ${JOB_MODAL_PROLONG_DAYS} dní.`,
-      range: `Od ${formatCzechDateCompact(start)} do ${formatCzechDateCompact(end)}`,
+      range: formatNewPeriodRange(start, end),
     }
   }
 
   return {
     kind: 'republish',
     title: `Na ${JOB_MODAL_PROLONG_DAYS} dní`,
-    range: `od ${formatCzechDateCompact(start)}-${formatCzechDateCompact(end)}`,
+    range: formatNewPeriodRange(start, end),
   }
 }

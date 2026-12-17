@@ -405,7 +405,7 @@ describe('JobModalActionPlaces', () => {
     expect(within(dialog).getAllByText('Prodloužení o 30 dní.')).toHaveLength(2)
     expect(within(dialog).getAllByText('Na 30 dní')).toHaveLength(2)
     const newPeriod = within(dialog).getAllByTestId('job-modal-place-new-period')[0]
-    expect(newPeriod.textContent).toMatch(/^od .*Na 30 dní$/)
+    expect(newPeriod.textContent).toMatch(/^\d{1,2}\.\d{1,2} – \d{1,2}\.\d{1,2}\.\d{4}Na 30 dní$/)
     expect(within(dialog).getAllByTestId('job-modal-place-advertised-from').map((cell) => cell.textContent)).toEqual([
       formatPublicationRange('12. 7. 2026', endedEnd),
       formatPublicationRange('12. 7. 2026', endingSoonEnd),
